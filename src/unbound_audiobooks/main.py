@@ -7,6 +7,7 @@ from unbound_audiobooks.adapters.api.downloads import (
     add_error_handlers,
     downloads_router,
 )
+from unbound_audiobooks.adapters.api.library import library_router
 from unbound_audiobooks.adapters.downloads.book_downloads import UnboundBooksDownloads
 from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
 from unbound_audiobooks.lib.http_client import HttpClient
@@ -17,6 +18,7 @@ from unbound_audiobooks.lib.sqlite_client import SqliteClient
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
+from unbound_audiobooks.core.use_cases.view_library import ViewLibrary
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
 UNBOUND_BOOKS_URL = os.environ.get("UNBOUND_BOOKS_URL", "http://127.0.0.1:8000")
@@ -39,14 +41,14 @@ def create_app(
         FolderBookFiles(data / "books"),
         DownloadProgress(),
     )
-    download_book = DownloadBook(
-        downloads, SqliteUserLibrary(SqliteClient(data / "library.db"))
-    )
+    library = SqliteUserLibrary(SqliteClient(data / "library.db"))
+    download_book = DownloadBook(downloads, library)
     api.include_router(
         downloads_router(
             CheckBook(downloads), download_book, WatchDownloads(downloads)
         )
     )
+    api.include_router(library_router(ViewLibrary(library)))
     app.include_router(api)
     add_error_handlers(app)
     return app

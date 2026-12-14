@@ -10,11 +10,13 @@ from unbound_audiobooks.adapters.api.downloads import (
     download_events,
     downloads_router,
 )
+from unbound_audiobooks.adapters.api.library import library_router
 from unbound_audiobooks.core.domain.book import Format
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
+from unbound_audiobooks.core.use_cases.view_library import ViewLibrary
 
 
 @pytest.fixture
@@ -38,6 +40,7 @@ def client(downloads, library):
     )
     app = FastAPI()
     app.include_router(router)
+    app.include_router(library_router(ViewLibrary(library)))
     add_error_handlers(app)
     return TestClient(app)
 
@@ -64,6 +67,12 @@ def test_an_unknown_book_is_not_found(client, downloads):
 def test_only_takes_an_id_and_a_known_format(client):
     assert client.post("/books/84/download", json={"format": "pdf"}).status_code == 422
     assert client.post("/books/0/download", json={"format": "txt"}).status_code == 422
+
+
+def test_the_library_lists_what_was_downloaded(client):
+    client.post("/books/84/download", json={"format": "txt"})
+
+    assert client.get("/library").json() == [{"book_id": 84, "format": "txt"}]
 
 
 def test_the_stream_sends_what_happens(downloads):

@@ -1,5 +1,7 @@
 import type { Book, Shelf } from "../core/book";
+import type { Downloads } from "../core/downloads";
 import { links } from "../core/route";
+import { downloadProgress, type Progress } from "./downloads";
 
 export type CoverView = {
   id: number;
@@ -7,6 +9,8 @@ export type CoverView = {
   title: string;
   author: string;
   background: string;
+  /** set while the book is downloading */
+  downloading?: Progress;
 };
 
 /** "Austen, Jane" reads as "Jane Austen". */
@@ -50,37 +54,42 @@ export function compactCount(count: number): string {
   return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(count);
 }
 
-export function coverView(book: Book): CoverView {
+export function coverView(book: Book, downloads: Downloads): CoverView {
   return {
     id: book.id,
     href: links.book(book.id),
     title: shortTitle(book.title),
     author: authorLine(book.authors),
     background: coverBackground(book.id),
+    downloading: downloadProgress(downloads, book.id),
   };
 }
 
-export function shelfViews(shelves: Shelf[]) {
+export function coverViews(books: Book[], downloads: Downloads): CoverView[] {
+  return books.map((book) => coverView(book, downloads));
+}
+
+export function shelfViews(shelves: Shelf[], downloads: Downloads) {
   return shelves.map((shelf) => ({
     title: shelf.genre,
     href: links.search("", shelf.genre),
-    covers: shelf.books.map(coverView),
+    covers: coverViews(shelf.books, downloads),
   }));
 }
 
-export function heroView(book: Book) {
+export function heroView(book: Book, downloads: Downloads) {
   return {
     genre: book.genre,
-    cover: coverView(book),
+    cover: coverView(book, downloads),
     synopsis: blurb(book.synopsis),
     readHref: links.read(book.id),
     listenHref: links.listen(book.id),
   };
 }
 
-export function bookView(book: Book) {
+export function bookView(book: Book, downloads: Downloads) {
   return {
-    ...heroView(book),
+    ...heroView(book, downloads),
     title: book.title,
     downloads: compactCount(book.downloads),
     subjects: book.subjects.map((subject) => ({
@@ -90,10 +99,10 @@ export function bookView(book: Book) {
   };
 }
 
-export function rankedViews(books: Book[]) {
+export function rankedViews(books: Book[], downloads: Downloads) {
   return books.map((book, index) => ({
     rank: index + 1,
-    cover: coverView(book),
+    cover: coverView(book, downloads),
     detail: `${book.genre} · ${compactCount(book.downloads)} downloads`,
   }));
 }

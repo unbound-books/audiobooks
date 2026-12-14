@@ -1,13 +1,15 @@
 import { cn } from "cn";
+import { ProgressRing } from "./ProgressRing";
 
 type Props = {
   title: string;
   author: string;
   background: string;
   size?: "small" | "normal" | "large";
+  downloading?: { percent: number | null };
 };
 
-export function BookCover({ title, author, background, size = "normal" }: Props) {
+export function BookCover({ title, author, background, size = "normal", downloading }: Props) {
   const large = size === "large";
 
   if (size === "small") {
@@ -16,7 +18,9 @@ export function BookCover({ title, author, background, size = "normal" }: Props)
         aria-hidden
         style={{ background }}
         className="cover relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-md ring-1 ring-white/15 ring-inset"
-      />
+      >
+        {downloading && <ProgressRing {...downloading} small />}
+      </div>
     );
   }
 
@@ -47,6 +51,7 @@ export function BookCover({ title, author, background, size = "normal" }: Props)
       >
         {title}
       </h3>
+      {downloading && <ProgressRing {...downloading} />}
     </article>
   );
 }

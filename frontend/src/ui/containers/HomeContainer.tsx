@@ -1,4 +1,5 @@
 import type { Shelf } from "@/core/book";
+import type { Downloads } from "@/core/downloads";
 import type { Library } from "@/core/library";
 import { getBooks, loadPopular } from "@/io/catalog";
 import { genreTiles, heroView, rankedViews, shelfViews } from "@/presentation/books";
@@ -6,7 +7,9 @@ import { continueViews } from "@/presentation/library";
 import { useLoad } from "../hooks/useLoad";
 import { Home } from "../pages/Home";
 
-export function HomeContainer({ shelves, library }: { shelves: Shelf[]; library: Library }) {
+type Props = { shelves: Shelf[]; library: Library; downloads: Downloads };
+
+export function HomeContainer({ shelves, library, downloads }: Props) {
   const ids = library.entries.map((entry) => entry.bookId);
   const mine = useLoad(ids.join(), () => getBooks(ids));
   const popular = useLoad("popular", loadPopular);
@@ -16,10 +19,10 @@ export function HomeContainer({ shelves, library }: { shelves: Shelf[]; library:
 
   return (
     <Home
-      hero={heroView(featured)}
-      continuing={continueViews(library, mine)}
-      shelves={shelfViews(shelves)}
-      ranked={rankedViews(popular)}
+      hero={heroView(featured, downloads)}
+      continuing={continueViews(library, mine, downloads)}
+      shelves={shelfViews(shelves, downloads)}
+      ranked={rankedViews(popular, downloads)}
       tiles={genreTiles(shelves)}
     />
   );

@@ -12,6 +12,7 @@ import {
 import { BookCover } from "../BookCover";
 import { BookShelf } from "../BookShelf";
 import type { CoverLinkProps } from "../CoverLink";
+import { DownloadMenu, type DownloadMenuProps } from "../DownloadMenu";
 import { Glow } from "../Glow";
 import { ReadActions } from "../ReadActions";
 
@@ -27,6 +28,7 @@ type Props = {
   shelfLabel: string;
   statuses: { label: string; selected: boolean; onSelect: () => void }[];
   onRemove?: () => void;
+  download: DownloadMenuProps;
   similar: ComponentProps<typeof BookShelf>["covers"];
 };
 
@@ -74,6 +76,7 @@ export function BookPage(props: Props) {
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
+              <DownloadMenu {...props.download} />
             </div>
             <p className="mt-8 leading-relaxed text-foreground/80">{props.synopsis}</p>
             <ul className="mt-6 flex flex-wrap gap-2">

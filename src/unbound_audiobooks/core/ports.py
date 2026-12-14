@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from .domain.book import Format
+from .domain.book import Format, LibraryBook
 from .domain.download import Download
 
 
@@ -37,3 +37,5 @@ class UserLibrary(Protocol):
     def add(self, book_id: int, book_format: Format) -> None: ...
 
     def has(self, book_id: int, book_format: Format) -> bool: ...
+
+    def books(self) -> list[LibraryBook]: ...

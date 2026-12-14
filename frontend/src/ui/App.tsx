@@ -1,6 +1,7 @@
 import { links } from "@/core/route";
 import { loadShelves } from "@/io/catalog";
 import { goTo } from "@/io/location";
+import { useDownloads } from "./hooks/useDownloads";
 import { useLibrary } from "./hooks/useLibrary";
 import { useScrollToTop } from "./hooks/usePage";
 import { useLoad } from "./hooks/useLoad";
@@ -15,6 +16,7 @@ import { Shell } from "./Shell";
 export function App() {
   const route = useRoute();
   const [library, setLibrary] = useLibrary();
+  const [downloads, download] = useDownloads();
   const shelves = useLoad("shelves", loadShelves) ?? [];
   const page = `${route.page}/${"id" in route ? route.id : ""}`;
 
@@ -42,11 +44,18 @@ export function App() {
 
   return (
     <Shell nav={nav} genres={genres} query={route.page === "search" ? route.query : ""} onSearch={search}>
-      {route.page === "home" && <HomeContainer shelves={shelves} library={library} />}
-      {route.page === "search" && <SearchContainer {...route} shelves={shelves} />}
-      {route.page === "library" && <LibraryContainer library={library} />}
+      {route.page === "home" && <HomeContainer shelves={shelves} library={library} downloads={downloads} />}
+      {route.page === "search" && <SearchContainer {...route} shelves={shelves} downloads={downloads} />}
+      {route.page === "library" && <LibraryContainer library={library} downloads={downloads} />}
       {route.page === "book" && (
-        <BookContainer key={route.id} id={route.id} library={library} onChange={setLibrary} />
+        <BookContainer
+          key={route.id}
+          id={route.id}
+          library={library}
+          onChange={setLibrary}
+          downloads={downloads}
+          onDownload={download}
+        />
       )}
     </Shell>
   );

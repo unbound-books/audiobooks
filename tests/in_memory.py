@@ -1,4 +1,4 @@
-from unbound_audiobooks.core.domain.book import Format
+from unbound_audiobooks.core.domain.book import Format, LibraryBook
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 
@@ -56,3 +56,6 @@ class InMemoryUserLibrary:
 
     def has(self, book_id, book_format):
         return (book_id, book_format) in self._books
+
+    def books(self):
+        return [LibraryBook(*book) for book in self._books]

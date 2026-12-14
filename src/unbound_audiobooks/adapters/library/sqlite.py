@@ -1,4 +1,4 @@
-from unbound_audiobooks.core.domain.book import Format
+from unbound_audiobooks.core.domain.book import Format, LibraryBook
 from unbound_audiobooks.lib.sqlite_client import SqliteClient
 
 SCHEMA = """
@@ -27,3 +27,7 @@ class SqliteUserLibrary:
             (book_id, book_format),
         )
         return bool(rows)
+
+    def books(self) -> list[LibraryBook]:
+        rows = self._client.query("SELECT book_id, format FROM library")
+        return [LibraryBook(book_id, Format(book_format)) for book_id, book_format in rows]

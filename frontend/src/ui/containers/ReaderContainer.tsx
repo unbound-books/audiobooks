@@ -3,7 +3,7 @@ import { findEntry, updateProgress, type Library } from "@/core/library";
 import { advance, initPlayer, seek, setRate, togglePlay, type Player } from "@/core/player";
 import { links } from "@/core/route";
 import { getBooks, getSample } from "@/io/catalog";
-import { coverView } from "@/presentation/books";
+import { authorLine, shortTitle } from "@/presentation/books";
 import { toSentences, type Sentence } from "@/presentation/reader";
 import { useLoad } from "../hooks/useLoad";
 import { useNarration } from "../hooks/useNarration";
@@ -22,9 +22,14 @@ export function ReaderContainer(props: Props) {
 
   if (!book || !sample) return null;
 
-  const { title, author } = coverView(book);
-
-  return <Reading {...props} title={title} author={author} paragraphs={toSentences(sample)} />;
+  return (
+    <Reading
+      {...props}
+      title={shortTitle(book.title)}
+      author={authorLine(book.authors)}
+      paragraphs={toSentences(sample)}
+    />
+  );
 }
 
 function Reading({
