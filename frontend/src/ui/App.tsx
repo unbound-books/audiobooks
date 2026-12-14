@@ -1,0 +1,53 @@
+import { links } from "@/core/route";
+import { loadShelves } from "@/io/catalog";
+import { goTo } from "@/io/location";
+import { useLibrary } from "./hooks/useLibrary";
+import { useScrollToTop } from "./hooks/usePage";
+import { useLoad } from "./hooks/useLoad";
+import { useRoute } from "./hooks/useRoute";
+import { BookContainer } from "./containers/BookContainer";
+import { HomeContainer } from "./containers/HomeContainer";
+import { LibraryContainer } from "./containers/LibraryContainer";
+import { ReaderContainer } from "./containers/ReaderContainer";
+import { SearchContainer } from "./containers/SearchContainer";
+import { Shell } from "./Shell";
+
+export function App() {
+  const route = useRoute();
+  const [library, setLibrary] = useLibrary();
+  const shelves = useLoad("shelves", loadShelves) ?? [];
+  const page = `${route.page}/${"id" in route ? route.id : ""}`;
+
+  useScrollToTop(page);
+
+  if (route.page === "read") {
+    return <ReaderContainer key={route.id} {...route} library={library} onChange={setLibrary} />;
+  }
+
+  const nav = [
+    { label: "Home", icon: "home" as const, href: links.home, active: route.page === "home" },
+    { label: "Discover", icon: "discover" as const, href: links.search(), active: route.page === "search" && !route.genre },
+    { label: "My library", icon: "library" as const, href: links.library, active: route.page === "library" },
+  ];
+  const genres = shelves.map(({ genre }) => ({
+    label: genre,
+    href: links.search("", genre),
+    active: route.page === "search" && route.genre === genre,
+  }));
+
+  const search = (query: string) => {
+    const searching = route.page === "search";
+    goTo(links.search(query, searching ? route.genre : ""), { replace: searching });
+  };
+
+  return (
+    <Shell nav={nav} genres={genres} query={route.page === "search" ? route.query : ""} onSearch={search}>
+      {route.page === "home" && <HomeContainer shelves={shelves} library={library} />}
+      {route.page === "search" && <SearchContainer {...route} shelves={shelves} />}
+      {route.page === "library" && <LibraryContainer library={library} />}
+      {route.page === "book" && (
+        <BookContainer key={route.id} id={route.id} library={library} onChange={setLibrary} />
+      )}
+    </Shell>
+  );
+}

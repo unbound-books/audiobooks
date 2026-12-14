@@ -1,0 +1,24 @@
+import { expect, test } from "vitest";
+import { authorLine, blurb, coverBackground, shortTitle } from "../src/presentation/books";
+import { toSentences } from "../src/presentation/reader";
+
+test("puts first names first and leaves out the spelled out ones", () => {
+  expect(authorLine(["Montgomery, L. M. (Lucy Maud)", "Various"])).toBe("L. M. Montgomery & Various");
+});
+
+test("gives each book its own colours, always the same", () => {
+  expect(coverBackground(84)).toBe(coverBackground(84));
+  expect(coverBackground(84)).not.toBe(coverBackground(85));
+});
+
+test("leaves subtitles off covers and the catalog's note off synopses", () => {
+  expect(shortTitle("Frankenstein; or, The modern Prometheus")).toBe("Frankenstein");
+  expect(blurb("A count. (This is an automatically generated summary.)")).toBe("A count.");
+});
+
+test("numbers sentences across paragraphs, keeping titles whole", () => {
+  const sentences = toSentences(["Mr. Bennet waited. He sat.", "Then he left."]);
+
+  expect(sentences.map((p) => p.map((s) => s.index))).toEqual([[0, 1], [2]]);
+  expect(sentences[0][0].text).toBe("Mr. Bennet waited. ");
+});
