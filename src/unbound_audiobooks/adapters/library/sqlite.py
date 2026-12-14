@@ -1,6 +1,5 @@
 from unbound_audiobooks.core.domain.book import Format
-
-from .sqlite_client import SqliteClient
+from unbound_audiobooks.lib.sqlite_client import SqliteClient
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS library (

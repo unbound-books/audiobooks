@@ -1,20 +1,34 @@
 from typing import Protocol
 
 from .domain.book import Format
+from .domain.download import Download
 
 
-class BookSource(Protocol):
-    """Where books come from."""
+class DownloadWatch(Protocol):
+    def updates(self) -> list[Download]:
+        """The latest of each download that changed since the last call.
 
-    def fetch(self, book_id: int, book_format: Format) -> bytes: ...
+        The first call tells what is under way.
+        """
+        ...
+
+    def close(self) -> None: ...
 
 
-class BookFiles(Protocol):
-    """The books we keep."""
+class BookDownloads(Protocol):
+    """The books we download and keep."""
 
-    def has(self, book_id: int, book_format: Format) -> bool: ...
+    def check(self, book_id: int, book_format: Format) -> None:
+        """Raises BookUnavailable if we can't get it."""
+        ...
 
-    def save(self, book_id: int, book_format: Format, content: bytes) -> None: ...
+    def download(self, book_id: int, book_format: Format) -> None:
+        """Gets the book and keeps it. Returns once we have it."""
+        ...
+
+    def watch(self) -> DownloadWatch:
+        """How the downloads are going."""
+        ...
 
 
 class UserLibrary(Protocol):

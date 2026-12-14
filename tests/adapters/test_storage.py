@@ -1,16 +1,14 @@
 import pytest
 
-from tests.in_memory import InMemoryBookFiles, InMemoryUserLibrary
-from unbound_audiobooks.adapters.files.folder import FolderBookFiles
+from tests.in_memory import InMemoryUserLibrary
+from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
 from unbound_audiobooks.adapters.library.sqlite import SqliteUserLibrary
-from unbound_audiobooks.adapters.library.sqlite_client import SqliteClient
+from unbound_audiobooks.lib.sqlite_client import SqliteClient
 from unbound_audiobooks.core.domain.book import Format
 
 
-@pytest.fixture(params=["memory", "folder"])
-def files(request, tmp_path):
-    if request.param == "memory":
-        return InMemoryBookFiles()
+@pytest.fixture
+def files(tmp_path):
     return FolderBookFiles(tmp_path / "books")
 
 

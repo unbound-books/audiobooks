@@ -1,26 +1,50 @@
 from unbound_audiobooks.core.domain.book import Format
+from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 
 
-class InMemoryBookSource:
-    def __init__(self, books: dict[tuple[int, Format], bytes] | None = None):
-        self.books = books or {}
+class InMemoryDownloadWatch:
+    def __init__(self, pending: list[Download]):
+        self.pending = pending
 
-    def fetch(self, book_id, book_format):
-        if (book_id, book_format) not in self.books:
+    def updates(self):
+        latest = {(d.book_id, d.format): d for d in self.pending}
+        self.pending = []
+        return list(latest.values())
+
+    def close(self):
+        pass
+
+
+class InMemoryBookDownloads:
+    def __init__(self, available: set[tuple[int, Format]] | None = None):
+        self.available = available or set()
+        self.kept: set[tuple[int, Format]] = set()
+        self._watches: list[InMemoryDownloadWatch] = []
+
+    def check(self, book_id, book_format):
+        if (book_id, book_format) not in self.available:
             raise BookUnavailable(f"There is no book {book_id}")
-        return self.books[book_id, book_format]
 
+    def download(self, book_id, book_format):
+        try:
+            self.check(book_id, book_format)
+        except BookUnavailable as error:
+            self.report(
+                Download(book_id, book_format, DownloadState.FAILED, error=str(error))
+            )
+            raise
+        self.kept.add((book_id, book_format))
+        self.report(Download(book_id, book_format, DownloadState.DONE))
 
-class InMemoryBookFiles:
-    def __init__(self):
-        self.files: dict[tuple[int, Format], bytes] = {}
+    def watch(self):
+        watch = InMemoryDownloadWatch([])
+        self._watches.append(watch)
+        return watch
 
-    def has(self, book_id, book_format):
-        return (book_id, book_format) in self.files
-
-    def save(self, book_id, book_format, content):
-        self.files[book_id, book_format] = content
+    def report(self, download: Download):
+        for watch in self._watches:
+            watch.pending.append(download)
 
 
 class InMemoryUserLibrary:

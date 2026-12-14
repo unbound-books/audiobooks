@@ -13,7 +13,10 @@ The core has a domain, use cases and ports. Everything technical is an adapter.
 - Use cases depend only on the domain and ports.
 - Adapters don't depend on each other. Only the application's entry point knows the concrete classes.
 - Use cases receive their ports and never create them.
+- `lib` holds generic technical code that knows nothing about this project. Only adapters and the entry point use it.
 - Adapters deal with the application (use cases and ports). They see only the domain types it offers there, and nothing depends on how it is arranged inside.
+- Adapters aren't coupled in behaviour either. No adapter depends on another one finishing what it started.
+- No side doors between adapters in the entry point.
 
 ## Responsibilities
 
@@ -22,6 +25,16 @@ The core has a domain, use cases and ports. Everything technical is an adapter.
 - Ports are described in domain words and expose only what a client needs.
 - Technical models stay inside their adapter and get translated to domain types.
 - Don't invent rules or layers to make the core look bigger.
+- Ports come from what the client asks for, not from the technology. A download isn't a download until it is kept, so fetching and saving don't get separate ports.
+- Whoever does the work owns its state.
+- When a design starts to feel awkward, go back to the business question before adding code.
+
+## Code
+
+- Use cases and adapters read as what happens. Push threads, locks, loops and error bookkeeping down into small objects.
+- Wrap a technical library behind a small object of our own, such as `SqliteClient` or `HttpClient`.
+- Name the result of a step (`download_link = ...`) instead of nesting one call inside another.
+- Trust our own services. Don't add defensive checks against them.
 
 ## Naming
 
@@ -36,5 +49,11 @@ The core has a domain, use cases and ports. Everything technical is an adapter.
 - Driving adapters, such as the API, are tested with in-memory implementations behind the core.
 - An in-memory implementation and the real one pass the same basic tests.
 - Check results, not which methods were called.
+- Use fixtures instead of building the same objects in each test.
 - Keep end-to-end tests few.
 - Use test containers only if we come to depend on a server.
+
+## Working together
+
+- Discuss design questions before building.
+- Don't add anything that wasn't asked for.

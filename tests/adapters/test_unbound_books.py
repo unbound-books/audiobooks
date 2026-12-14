@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from unbound_audiobooks.adapters.books.http_client import HttpClient
-from unbound_audiobooks.adapters.books.unbound_books import UnboundBooksSource
+from unbound_audiobooks.lib.http_client import HttpClient
+from unbound_audiobooks.adapters.downloads.unbound_books import UnboundBooksSource
 from unbound_audiobooks.core.domain.book import Format
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 
@@ -26,6 +26,21 @@ def source(link=LINK, mirror=None, max_bytes=1000, catalog_status=200):
 
 def test_downloads_the_file_the_catalog_points_to():
     assert source().fetch(84, Format.TXT) == b"It was alive"
+
+
+def test_can_tell_a_book_is_missing_without_downloading_it():
+    source().check(84, Format.TXT)
+
+    with pytest.raises(BookUnavailable):
+        source(catalog_status=404).check(84, Format.TXT)
+
+
+def test_reports_how_far_the_download_is():
+    steps = []
+
+    source().fetch(84, Format.TXT, lambda *step: steps.append(step))
+
+    assert steps[-1] == (12, 12)
 
 
 def test_accepts_a_real_epub():

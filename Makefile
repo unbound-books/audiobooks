@@ -3,11 +3,14 @@
 install:
 	uv sync
 
+# an open progress stream never ends by itself, so shutting down has to cut it
+SERVE = uv run uvicorn unbound_audiobooks.main:app --timeout-graceful-shutdown 1
+
 dev:
-	uv run fastapi dev src/unbound_audiobooks/main.py --port 8001
+	$(SERVE) --port 8001 --reload --reload-dir src
 
 run:
-	uv run fastapi run src/unbound_audiobooks/main.py
+	$(SERVE) --host 0.0.0.0 --port 8000
 
 test:
 	uv run pytest

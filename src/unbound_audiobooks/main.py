@@ -7,12 +7,16 @@ from unbound_audiobooks.adapters.api.downloads import (
     add_error_handlers,
     downloads_router,
 )
-from unbound_audiobooks.adapters.books.http_client import HttpClient
-from unbound_audiobooks.adapters.books.unbound_books import UnboundBooksSource
-from unbound_audiobooks.adapters.files.folder import FolderBookFiles
+from unbound_audiobooks.adapters.downloads.book_downloads import UnboundBooksDownloads
+from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
+from unbound_audiobooks.lib.http_client import HttpClient
+from unbound_audiobooks.adapters.downloads.progress import DownloadProgress
+from unbound_audiobooks.adapters.downloads.unbound_books import UnboundBooksSource
 from unbound_audiobooks.adapters.library.sqlite import SqliteUserLibrary
-from unbound_audiobooks.adapters.library.sqlite_client import SqliteClient
+from unbound_audiobooks.lib.sqlite_client import SqliteClient
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
+from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
+from unbound_audiobooks.core.use_cases.check_book import CheckBook
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
 UNBOUND_BOOKS_URL = os.environ.get("UNBOUND_BOOKS_URL", "http://127.0.0.1:8000")
@@ -30,13 +34,19 @@ def create_app(
     def read_root():
         return {"message": "Hello from Unbound Audiobooks"}
 
-    source = UnboundBooksSource(HttpClient(), unbound_books_url)
-    download_book = DownloadBook(
-        source,
+    downloads = UnboundBooksDownloads(
+        UnboundBooksSource(HttpClient(), unbound_books_url),
         FolderBookFiles(data / "books"),
-        SqliteUserLibrary(SqliteClient(data / "library.db")),
+        DownloadProgress(),
     )
-    api.include_router(downloads_router(download_book))
+    download_book = DownloadBook(
+        downloads, SqliteUserLibrary(SqliteClient(data / "library.db"))
+    )
+    api.include_router(
+        downloads_router(
+            CheckBook(downloads), download_book, WatchDownloads(downloads)
+        )
+    )
     app.include_router(api)
     add_error_handlers(app)
     return app

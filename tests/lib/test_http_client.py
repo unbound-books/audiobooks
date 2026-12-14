@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from unbound_audiobooks.adapters.books.http_client import HttpClient, HttpError
+from unbound_audiobooks.lib.http_client import HttpClient, HttpError
 
 
 def client(response: httpx.Response, **limits) -> HttpClient:

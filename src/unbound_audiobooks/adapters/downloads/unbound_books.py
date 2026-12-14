@@ -1,9 +1,14 @@
-"""Books found through unbound-books and downloaded from the mirror it points to."""
+"""The books unbound-books knows of, fetched from the mirror it points to."""
+
+from collections.abc import Callable
 
 from unbound_audiobooks.core.domain.book import Format
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
+from unbound_audiobooks.lib.http_client import HttpClient, HttpError
 
-from .http_client import HttpClient, HttpError
+
+# illustrated books are large and the mirror can be slow
+BOOK_TIMEOUT = 30 * 60
 
 
 class UnboundBooksSource:
@@ -11,10 +16,25 @@ class UnboundBooksSource:
         self._http = http
         self._catalog_url = catalog_url.rstrip("/")
 
-    def fetch(self, book_id: int, book_format: Format) -> bytes:
+    def check(self, book_id: int, book_format: Format) -> None:
+        try:
+            self._find_link(book_id, book_format)
+        except HttpError as error:
+            raise DownloadFailed("The catalog could not be reached") from error
+
+    def fetch(
+        self,
+        book_id: int,
+        book_format: Format,
+        on_progress: Callable[[int, int | None], None] = lambda received, total: None,
+    ) -> bytes:
         try:
             download_link = self._find_link(book_id, book_format)
-            content = self._http.get(download_link)
+            content = self._http.get(
+                download_link,
+                timeout=BOOK_TIMEOUT,
+                on_progress=on_progress,
+            )
         except HttpError as error:
             raise DownloadFailed("The book could not be downloaded") from error
 

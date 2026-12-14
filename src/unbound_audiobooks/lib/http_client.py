@@ -1,5 +1,6 @@
 import json
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -27,12 +28,21 @@ class HttpClient:
     ):
         self._timeout = timeout
         self._max_bytes = max_bytes
-        self._client = httpx.Client(timeout=STALL_TIMEOUT, transport=transport)
+        self._client = httpx.Client(
+            timeout=STALL_TIMEOUT,
+            transport=transport,
+            # compressed answers don't say how large the file is
+            headers={"Accept-Encoding": "identity"},
+        )
 
-    def get(self, url: str, timeout: float | None = None) -> bytes:
+    def get(
+        self,
+        url: str,
+        timeout: float | None = None,
+        on_progress: Callable[[int, int | None], None] = lambda received, total: None,
+    ) -> bytes:
         """`timeout` is for the whole request, in seconds."""
         deadline = time.monotonic() + (self._timeout if timeout is None else timeout)
-        content = bytearray()
 
         try:
             with self._client.stream("GET", url) as response:
@@ -40,15 +50,29 @@ class HttpClient:
                 if status != 200:
                     raise HttpError(f"{url} answered {status}", status)
 
-                # counted as it arrives, as the announced length can't be trusted
-                for chunk in response.iter_bytes():
-                    content += chunk
-                    if len(content) > self._max_bytes:
-                        raise HttpError(f"{url} is too large")
-                    if time.monotonic() >= deadline:
-                        raise HttpError(f"{url} took too long")
+                return self._read(response, deadline, on_progress)
         except (httpx.HTTPError, httpx.InvalidURL) as error:
             raise HttpError(f"{url} could not be reached") from error
+
+    def _read(
+        self,
+        response: httpx.Response,
+        deadline: float,
+        on_progress: Callable[[int, int | None], None],
+    ) -> bytes:
+        """The body, given up on if it gets too large or takes too long."""
+        length = response.headers.get("Content-Length", "")
+        total = int(length) if length.isdigit() else None
+        content = bytearray()
+
+        # counted as it arrives, as the announced length can't be trusted
+        for chunk in response.iter_bytes():
+            content += chunk
+            if len(content) > self._max_bytes:
+                raise HttpError(f"{response.url} is too large")
+            if time.monotonic() >= deadline:
+                raise HttpError(f"{response.url} took too long")
+            on_progress(len(content), total)
 
         return bytes(content)
 

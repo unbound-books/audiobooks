@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from unbound_audiobooks.adapters.library.sqlite_client import SqliteClient
+from unbound_audiobooks.lib.sqlite_client import SqliteClient
 
 
 @pytest.fixture
