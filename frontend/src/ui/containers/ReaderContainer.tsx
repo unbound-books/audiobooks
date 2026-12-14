@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { findEntry, type Library } from "@/core/library";
-import { advance, initPlayer, seek, togglePlay, type Player } from "@/core/player";
+import { advance, initPlayer, pause, seek, togglePlay, type Player } from "@/core/player";
 import { partAt, positionOf } from "@/core/position";
 import { links } from "@/core/route";
 import { getBooks } from "@/io/catalog";
@@ -118,11 +118,19 @@ function ReadingChapter({ chapter, contents, start, onOpen, onRead, ...view }: C
   const previous = contents.find((c) => c.number === chapter.number - 1);
   const next = contents.find((c) => c.number === chapter.number + 1);
 
-  useNarration(player.index, sentences[player.index]?.text, player.playing, view.rate, () => {
-    // listening carries on into the next chapter
-    if (next && player.index === player.total - 1) onOpen(next.number, true);
-    else move(advance(player));
-  });
+  useNarration(
+    player.index,
+    sentences[player.index]?.text,
+    sentences[player.index + 1]?.text,
+    player.playing,
+    view.rate,
+    () => {
+      // listening carries on into the next chapter
+      if (next && player.index === player.total - 1) onOpen(next.number, true);
+      else move(advance(player));
+    },
+    () => setPlayer(pause),
+  );
 
   const position = positionOf(
     contents.map((c) => c.length),

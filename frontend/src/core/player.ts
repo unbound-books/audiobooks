@@ -19,6 +19,10 @@ export function togglePlay(player: Player): Player {
   return { ...player, playing: !player.playing };
 }
 
+export function pause(player: Player): Player {
+  return { ...player, playing: false };
+}
+
 /** A sentence was read: go on to the next, or stop after the last one. */
 export function advance(player: Player): Player {
   if (player.index >= player.total - 1) return { ...player, playing: false };

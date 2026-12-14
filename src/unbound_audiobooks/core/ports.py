@@ -2,6 +2,7 @@ from typing import Protocol
 
 from .domain.book import Book, Chapter, SearchResult
 from .domain.download import Download
+from .domain.narration import Narration
 from .domain.shelf import ShelfEntry
 
 
@@ -60,6 +61,14 @@ class BookTexts(Protocol):
 
     def chapters(self, book_id: int) -> list[Chapter]:
         """In reading order. Raises BookUnavailable if we don't have the book."""
+        ...
+
+
+class Narrator(Protocol):
+    """Reads aloud."""
+
+    def narrate(self, text: str) -> Narration:
+        """Raises NarrationFailed if it can't."""
         ...
 
 

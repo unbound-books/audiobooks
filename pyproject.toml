@@ -7,7 +7,27 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.168.0",
     "httpx>=0.28",
+    "kittenml==0.9.9",
+    "numpy",
+    "safetensors",
+    # otherwise kittenml installs it itself, while the server is running
+    "en-core-web-sm",
 ]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+# kittenml asks for what all of its models need together, PyTorch included. These
+# are what the one we use needs, in English. Look again when changing either version.
+[[tool.uv.dependency-metadata]]
+name = "kittenml"
+version = "0.9.9"
+requires-dist = ["huggingface-hub", "misaki", "num2words", "numpy", "onnxruntime", "spacy"]
+
+[[tool.uv.dependency-metadata]]
+name = "misaki"
+version = "0.9.4"
+requires-dist = ["addict", "num2words", "regex", "spacy"]
 
 [build-system]
 requires = ["uv_build>=0.9,<0.10"]

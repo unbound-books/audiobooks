@@ -13,6 +13,7 @@ from unbound_audiobooks.core.domain.errors import (
     BookUnavailable,
     CatalogUnavailable,
     DownloadFailed,
+    NarrationFailed,
 )
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
@@ -65,6 +66,7 @@ def add_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(BookUnavailable, handler(404))
     app.add_exception_handler(DownloadFailed, handler(502))
     app.add_exception_handler(CatalogUnavailable, handler(502))
+    app.add_exception_handler(NarrationFailed, handler(503))
 
 
 async def download_events(

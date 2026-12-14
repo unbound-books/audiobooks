@@ -8,3 +8,7 @@ class CatalogUnavailable(Exception):
 
 class DownloadFailed(Exception):
     """The book exists, but we couldn't get it."""
+
+
+class NarrationFailed(Exception):
+    """We couldn't read the text aloud."""

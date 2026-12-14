@@ -1,6 +1,10 @@
+import io
+import wave
+
 from unbound_audiobooks.core.domain.book import BookSummary, SearchResult
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable
+from unbound_audiobooks.core.domain.narration import Narration
 
 
 class InMemoryDownloadWatch:
@@ -106,3 +110,16 @@ class InMemoryBookCatalog:
             and all(word in " ".join([book.title, *book.authors]).lower() for word in words)
         ]
         return SearchResult(found[(page - 1) * size : page * size], len(found))
+
+
+class InMemoryNarrator:
+    """Silence, as long as the text is."""
+
+    def narrate(self, text):
+        content = io.BytesIO()
+        with wave.open(content, "wb") as file:
+            file.setnchannels(1)
+            file.setsampwidth(2)
+            file.setframerate(8000)
+            file.writeframes(bytes(2 * 100 * len(text)))
+        return Narration(content.getvalue(), "audio/wav")

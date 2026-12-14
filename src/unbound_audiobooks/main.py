@@ -9,6 +9,10 @@ from unbound_audiobooks.adapters.api.downloads import (
 )
 from unbound_audiobooks.adapters.api.catalog import catalog_router
 from unbound_audiobooks.adapters.api.library import library_router
+from unbound_audiobooks.adapters.api.narrations import narrations_router
+from unbound_audiobooks.adapters.narration.kitten import KittenNarrator
+from unbound_audiobooks.lib.kitten import KittenClient
+from unbound_audiobooks.core.use_cases.narrate_text import NarrateText
 from unbound_audiobooks.adapters.catalog.unbound_books import UnboundBooksCatalog
 from unbound_audiobooks.adapters.api.reading import reading_router
 from unbound_audiobooks.adapters.downloads.texts import EpubBookTexts
@@ -83,6 +87,8 @@ def create_app(
     )
     texts = EpubBookTexts(files)
     api.include_router(reading_router(ViewContents(texts), ReadChapter(texts)))
+    narrator = KittenNarrator(KittenClient())
+    api.include_router(narrations_router(NarrateText(narrator)))
     catalog = UnboundBooksCatalog(HttpClient(), unbound_books_url)
     api.include_router(
         catalog_router(
