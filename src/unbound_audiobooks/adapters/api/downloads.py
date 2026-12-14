@@ -2,30 +2,24 @@ import asyncio
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import suppress
-from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, FastAPI, Path, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
-from pydantic import BaseModel
 
-from unbound_audiobooks.core.domain.download import DownloadState
-from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
+from unbound_audiobooks.adapters.api.responses import DownloadEvent
+from unbound_audiobooks.core.domain.errors import (
+    BookUnavailable,
+    CatalogUnavailable,
+    DownloadFailed,
+)
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
 
 # how often the stream looks for news, in seconds
 INTERVAL = 0.2
-
-
-class DownloadEvent(BaseModel):
-    book_id: int
-    state: DownloadState
-    received: int
-    total: int | None
-    error: str | None
 
 
 def in_background(task: Callable[[], None]) -> None:
@@ -70,6 +64,7 @@ def add_error_handlers(app: FastAPI) -> None:
 
     app.add_exception_handler(BookUnavailable, handler(404))
     app.add_exception_handler(DownloadFailed, handler(502))
+    app.add_exception_handler(CatalogUnavailable, handler(502))
 
 
 async def download_events(
@@ -79,7 +74,7 @@ async def download_events(
     try:
         while True:
             for download in watch.updates():
-                yield DownloadEvent(**asdict(download))
+                yield DownloadEvent.from_download(download)
             await asyncio.sleep(interval)
     finally:
         watch.close()

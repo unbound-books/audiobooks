@@ -18,7 +18,9 @@ export function HomeContainer({ shelves, library, downloads, onDownload }: Props
   const ids = library.entries.map((entry) => entry.bookId);
   const mine = useLoad(ids.join(), () => getBooks(ids));
   const popular = useLoad("popular", loadPopular);
-  const featured = shelves[0]?.books[0];
+  // the hero tells more than the shelf knows about a book
+  const first = shelves[0]?.books[0]?.id;
+  const featured = useLoad(`featured ${first}`, () => getBooks(first ? [first] : []))?.[0];
 
   if (!featured || !mine || !popular) return null;
 

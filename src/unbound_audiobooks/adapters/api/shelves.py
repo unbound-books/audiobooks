@@ -1,10 +1,10 @@
-from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Response
 from pydantic import BaseModel, Field
 
-from unbound_audiobooks.core.domain.shelf import ShelfEntry, Status
+from unbound_audiobooks.adapters.api.responses import ShelfEntryResponse
+from unbound_audiobooks.core.domain.shelf import Status
 from unbound_audiobooks.core.use_cases.finish_book import FinishBook
 from unbound_audiobooks.core.use_cases.start_book import StartBook
 from unbound_audiobooks.core.use_cases.want_book import WantBook
@@ -21,16 +21,6 @@ class StatusRequest(BaseModel):
 
 class ProgressRequest(BaseModel):
     progress: float = Field(ge=0, le=1)
-
-
-class ShelfEntryResponse(BaseModel):
-    book_id: int
-    status: Status
-    progress: float
-
-
-def _to_response(entry: ShelfEntry) -> ShelfEntryResponse:
-    return ShelfEntryResponse(**asdict(entry))
 
 
 def shelves_router(
@@ -51,15 +41,17 @@ def shelves_router(
 
     @router.get("")
     def shelves() -> list[ShelfEntryResponse]:
-        return [_to_response(entry) for entry in view_shelves.execute()]
+        return [ShelfEntryResponse.from_entry(entry) for entry in view_shelves.execute()]
 
     @router.put("/{book_id}/status")
     def status(book_id: BookId, request: StatusRequest) -> ShelfEntryResponse:
-        return _to_response(moves[request.status].execute(book_id))
+        entry = moves[request.status].execute(book_id)
+        return ShelfEntryResponse.from_entry(entry)
 
     @router.put("/{book_id}/progress")
     def progress(book_id: BookId, request: ProgressRequest) -> ShelfEntryResponse:
-        return _to_response(save_progress.execute(book_id, request.progress))
+        entry = save_progress.execute(book_id, request.progress)
+        return ShelfEntryResponse.from_entry(entry)
 
     @router.delete("/{book_id}", status_code=204, response_class=Response)
     def remove(book_id: BookId) -> None:

@@ -1,0 +1,15 @@
+meta {
+  name: catalog-search
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/catalog/books?q=dracula
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

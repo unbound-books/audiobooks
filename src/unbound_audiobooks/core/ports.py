@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from .domain.book import Chapter
+from .domain.book import Book, Chapter, SearchResult
 from .domain.download import Download
 from .domain.shelf import ShelfEntry
 
@@ -20,15 +20,38 @@ class BookDownloads(Protocol):
     """The books we download and keep."""
 
     def check(self, book_id: int) -> None:
-        """Raises BookUnavailable if we can't get it."""
+        """Raises BookUnavailable if we can't get it, and DownloadFailed if we
+        can't find out.
+        """
         ...
 
     def download(self, book_id: int) -> None:
-        """Gets the book and keeps it. Returns once we have it."""
+        """Gets the book and keeps it. Returns once we have it.
+
+        Raises BookUnavailable or DownloadFailed, as `check` does.
+        """
         ...
 
     def watch(self) -> DownloadWatch:
         """How the downloads are going."""
+        ...
+
+
+class BookCatalog(Protocol):
+    """The books there are to get."""
+
+    def find(self, book_id: int) -> Book | None:
+        """Raises CatalogUnavailable if we can't ask."""
+        ...
+
+    def search(
+        self, text: str, genre: str | None, page: int, size: int
+    ) -> SearchResult:
+        """The best matches first, `size` to a page. Without any text every book
+        matches, and the most downloaded come first.
+
+        Raises CatalogUnavailable if we can't ask.
+        """
         ...
 
 

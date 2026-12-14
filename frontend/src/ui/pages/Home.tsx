@@ -12,7 +12,7 @@ import { GenreTiles } from "./GenreTiles";
 
 type Props = {
   hero: {
-    genre: string;
+    genres: string[];
     cover: CoverLinkProps;
     synopsis: string;
     download: BookActionsProps["download"];
@@ -43,9 +43,13 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
             <BookCover {...hero.cover} size="large" />
           </a>
           <div className="max-w-xl">
-            <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1">
-              {hero.genre}
-            </Badge>
+            <div className="flex flex-wrap justify-center gap-2 md:justify-start">
+              {hero.genres.map((genre) => (
+                <Badge key={genre} variant="outline" className="border-white/20 bg-white/5 px-3 py-1">
+                  {genre}
+                </Badge>
+              ))}
+            </div>
             <h1 className="mt-5 font-serif text-4xl leading-[1.05] font-medium tracking-tight text-balance md:text-6xl">
               {hero.cover.title}
             </h1>

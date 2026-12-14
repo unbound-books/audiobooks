@@ -1,4 +1,4 @@
-import type { Book, Shelf } from "../core/book";
+import type { Book, BookSummary, Shelf } from "../core/book";
 import type { Downloads } from "../core/downloads";
 import { links } from "../core/route";
 import { downloadProgress, downloadView, type Progress } from "./downloads";
@@ -54,7 +54,7 @@ export function compactCount(count: number): string {
   return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(count);
 }
 
-export function coverView(book: Book, downloads: Downloads): CoverView {
+export function coverView(book: BookSummary, downloads: Downloads): CoverView {
   return {
     id: book.id,
     href: links.book(book.id),
@@ -65,7 +65,7 @@ export function coverView(book: Book, downloads: Downloads): CoverView {
   };
 }
 
-export function coverViews(books: Book[], downloads: Downloads): CoverView[] {
+export function coverViews(books: BookSummary[], downloads: Downloads): CoverView[] {
   return books.map((book) => coverView(book, downloads));
 }
 
@@ -77,9 +77,14 @@ export function shelfViews(shelves: Shelf[], downloads: Downloads) {
   }));
 }
 
+/** More of each kind the book is. */
+export function similarViews(similar: Shelf[], downloads: Downloads) {
+  return shelfViews(similar, downloads).map((shelf) => ({ ...shelf, title: `More in ${shelf.title}` }));
+}
+
 export function heroView(book: Book, downloads: Downloads) {
   return {
-    genre: book.genre,
+    genres: book.genres,
     cover: coverView(book, downloads),
     synopsis: blurb(book.synopsis),
     readHref: links.read(book.id),
@@ -100,11 +105,11 @@ export function bookView(book: Book, downloads: Downloads) {
   };
 }
 
-export function rankedViews(books: Book[], downloads: Downloads) {
+export function rankedViews(books: BookSummary[], downloads: Downloads) {
   return books.map((book, index) => ({
     rank: index + 1,
     cover: coverView(book, downloads),
-    detail: `${book.genre} · ${compactCount(book.downloads)} downloads`,
+    detail: [book.genres.join(", "), `${compactCount(book.downloads)} downloads`].filter(Boolean).join(" · "),
   }));
 }
 

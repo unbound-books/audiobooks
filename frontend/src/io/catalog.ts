@@ -1,51 +1,35 @@
-import type { Book, Shelf } from "../core/book";
-import catalog from "./catalog.json";
+import type { Book, BookSummary, SearchResult, Shelf } from "../core/book";
 
-// stands in for the backend until there is one
-
-const books: Book[] = catalog.books;
-const byId = new Map(books.map((book) => [book.id, book]));
-
-function respond<T>(value: T): Promise<T> {
-  return new Promise((resolve) => setTimeout(resolve, 150, value));
+/** Nothing when there is no such thing. */
+async function get<T>(path: string): Promise<T | null> {
+  const response = await fetch(`/api/catalog/${path}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Couldn't load the catalog: ${response.status}`);
+  return response.json();
 }
 
-function pick(ids: number[]): Book[] {
-  return ids.flatMap((id) => byId.get(id) ?? []);
+export async function loadShelves(): Promise<Shelf[]> {
+  return (await get<Shelf[]>("genres")) ?? [];
 }
 
-function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+export async function loadPopular(): Promise<BookSummary[]> {
+  return (await get<BookSummary[]>("popular")) ?? [];
 }
 
-function mostDownloaded(list: Book[]): Book[] {
-  return [...list].sort((a, b) => b.downloads - a.downloads);
+export async function searchBooks(query: string, genre: string, page: number): Promise<SearchResult> {
+  const params = new URLSearchParams({ page: `${page}` });
+  if (query) params.set("q", query);
+  if (genre) params.set("genre", genre);
+
+  return (await get<SearchResult>(`books?${params}`)) ?? { books: [], total: 0 };
 }
 
-export function loadShelves(): Promise<Shelf[]> {
-  return respond(catalog.shelves.map(({ genre, ids }) => ({ genre, books: pick(ids) })));
+/** Leaves out the ones the catalog doesn't know. */
+export async function getBooks(ids: number[]): Promise<Book[]> {
+  const books = await Promise.all(ids.map((id) => get<Book>(`books/${id}`)));
+  return books.flatMap((book) => book ?? []);
 }
 
-export function loadPopular(): Promise<Book[]> {
-  return respond(mostDownloaded(books).slice(0, 9));
-}
-
-export function searchBooks(query: string, genre: string): Promise<Book[]> {
-  const words = fold(query).split(/\W+/).filter(Boolean);
-  const found = books.filter((book) => {
-    const text = fold([book.title, ...book.authors, ...book.subjects].join(" "));
-    return (!genre || book.genre === genre) && words.every((word) => text.includes(word));
-  });
-
-  return respond(mostDownloaded(found));
-}
-
-export function getBooks(ids: number[]): Promise<Book[]> {
-  return respond(pick(ids));
-}
-
-export function getSimilar(id: number): Promise<Book[]> {
-  const genre = byId.get(id)?.genre;
-
-  return respond(mostDownloaded(books.filter((b) => b.genre === genre && b.id !== id)).slice(0, 12));
+export async function getSimilar(id: number): Promise<Shelf[]> {
+  return (await get<Shelf[]>(`books/${id}/similar`)) ?? [];
 }

@@ -1,4 +1,4 @@
-import type { Book } from "../core/book";
+import type { BookSummary } from "../core/book";
 import type { Downloads } from "../core/downloads";
 import type { Library, Status } from "../core/library";
 import { links } from "../core/route";
@@ -12,7 +12,7 @@ export const statusLabels: Record<Status, string> = {
 };
 
 /** The books being read, ready to pick up again. */
-export function continueViews(library: Library, books: Book[], downloads: Downloads) {
+export function continueViews(library: Library, books: BookSummary[], downloads: Downloads) {
   return library.entries
     .filter((entry) => entry.status === "reading")
     .flatMap((entry) => {
@@ -28,7 +28,7 @@ export function continueViews(library: Library, books: Book[], downloads: Downlo
     });
 }
 
-export function libraryViews(library: Library, books: Book[], downloads: Downloads) {
+export function libraryViews(library: Library, books: BookSummary[], downloads: Downloads) {
   return (Object.keys(statusLabels) as Status[]).map((status) => ({
     status,
     label: statusLabels[status],

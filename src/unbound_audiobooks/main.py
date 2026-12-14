@@ -7,7 +7,9 @@ from unbound_audiobooks.adapters.api.downloads import (
     add_error_handlers,
     downloads_router,
 )
+from unbound_audiobooks.adapters.api.catalog import catalog_router
 from unbound_audiobooks.adapters.api.library import library_router
+from unbound_audiobooks.adapters.catalog.unbound_books import UnboundBooksCatalog
 from unbound_audiobooks.adapters.api.reading import reading_router
 from unbound_audiobooks.adapters.downloads.texts import EpubBookTexts
 from unbound_audiobooks.adapters.api.shelves import shelves_router
@@ -31,6 +33,11 @@ from unbound_audiobooks.core.use_cases.want_book import WantBook
 from unbound_audiobooks.core.use_cases.remove_from_shelves import RemoveFromShelves
 from unbound_audiobooks.core.use_cases.save_progress import SaveProgress
 from unbound_audiobooks.core.use_cases.view_shelves import ViewShelves
+from unbound_audiobooks.core.use_cases.search_books import SearchBooks
+from unbound_audiobooks.core.use_cases.view_book import ViewBook
+from unbound_audiobooks.core.use_cases.view_genres import ViewGenres
+from unbound_audiobooks.core.use_cases.view_popular import ViewPopular
+from unbound_audiobooks.core.use_cases.view_similar import ViewSimilar
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
 UNBOUND_BOOKS_URL = os.environ.get("UNBOUND_BOOKS_URL", "http://127.0.0.1:8000")
@@ -76,6 +83,16 @@ def create_app(
     )
     texts = EpubBookTexts(files)
     api.include_router(reading_router(ViewContents(texts), ReadChapter(texts)))
+    catalog = UnboundBooksCatalog(HttpClient(), unbound_books_url)
+    api.include_router(
+        catalog_router(
+            SearchBooks(catalog),
+            ViewBook(catalog),
+            ViewPopular(catalog),
+            ViewGenres(catalog),
+            ViewSimilar(catalog),
+        )
+    )
     app.include_router(api)
     add_error_handlers(app)
     return app

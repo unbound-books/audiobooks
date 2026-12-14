@@ -1,3 +1,4 @@
+from unbound_audiobooks.core.domain.book import BookSummary, SearchResult
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 
@@ -85,3 +86,23 @@ class InMemoryReadingShelves:
 
     def entries(self):
         return list(self._entries)
+
+
+class InMemoryBookCatalog:
+    def __init__(self, *books):
+        self._books = {book.id: book for book in books}
+
+    def find(self, book_id):
+        return self._books.get(book_id)
+
+    def search(self, text, genre, page, size):
+        words = text.lower().split()
+        found = [
+            BookSummary(
+                book.id, book.title, book.authors, book.downloads, book.genres
+            )
+            for book in sorted(self._books.values(), key=lambda b: -b.downloads)
+            if (genre is None or genre in book.genres)
+            and all(word in " ".join([book.title, *book.authors]).lower() for word in words)
+        ]
+        return SearchResult(found[(page - 1) * size : page * size], len(found))

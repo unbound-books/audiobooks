@@ -1,0 +1,15 @@
+meta {
+  name: catalog-book
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/catalog/books/345
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

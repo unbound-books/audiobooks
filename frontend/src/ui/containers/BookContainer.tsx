@@ -1,7 +1,7 @@
 import type { Downloads } from "@/core/downloads";
 import { findEntry, type Library, type Status } from "@/core/library";
 import { getBooks, getSimilar } from "@/io/catalog";
-import { bookView, coverViews } from "@/presentation/books";
+import { bookView, similarViews } from "@/presentation/books";
 import { statusLabels } from "@/presentation/library";
 import type { LibraryActions } from "../hooks/useLibrary";
 import { useLoad } from "../hooks/useLoad";
@@ -20,7 +20,8 @@ export function BookContainer({ id, library, actions, downloads, onDownload }: P
   const similar = useLoad(`similar ${id}`, () => getSimilar(id));
   const status = findEntry(library, id)?.status;
 
-  if (!book || !similar) return null;
+  // the similar books take longer, and the page doesn't wait for them
+  if (!book) return null;
 
   const view = bookView(book, downloads);
 
@@ -35,7 +36,7 @@ export function BookContainer({ id, library, actions, downloads, onDownload }: P
       }))}
       onRemove={status && (() => actions.unshelve(id))}
       download={{ ...view.download, onDownload: () => onDownload(id) }}
-      similar={coverViews(similar, downloads)}
+      similar={similarViews(similar ?? [], downloads)}
     />
   );
 }

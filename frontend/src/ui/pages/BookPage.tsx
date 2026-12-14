@@ -17,7 +17,7 @@ import { Glow } from "../Glow";
 
 type Props = {
   title: string;
-  genre: string;
+  genres: string[];
   downloads: string;
   cover: CoverLinkProps;
   synopsis: string;
@@ -28,7 +28,7 @@ type Props = {
   shelfLabel: string;
   statuses: { label: string; selected: boolean; onSelect: () => void }[];
   onRemove?: () => void;
-  similar: ComponentProps<typeof BookShelf>["covers"];
+  similar: ComponentProps<typeof BookShelf>[];
 };
 
 export function BookPage(props: Props) {
@@ -43,9 +43,13 @@ export function BookPage(props: Props) {
             <BookCover {...cover} size="large" />
           </div>
           <div className="min-w-0 flex-1">
-            <Badge variant="outline" className="border-white/20 bg-white/5 px-3 py-1">
-              {props.genre}
-            </Badge>
+            <div className="flex flex-wrap justify-center gap-2 md:justify-start">
+              {props.genres.map((genre) => (
+                <Badge key={genre} variant="outline" className="border-white/20 bg-white/5 px-3 py-1">
+                  {genre}
+                </Badge>
+              ))}
+            </div>
             <h1 className="mt-4 font-serif text-3xl leading-tight font-medium tracking-tight text-balance md:text-5xl">
               {props.title}
             </h1>
@@ -89,8 +93,10 @@ export function BookPage(props: Props) {
           </div>
         </div>
       </section>
-      <div className="mx-auto max-w-6xl px-6 pt-8">
-        <BookShelf title="More like this" covers={props.similar} />
+      <div className="mx-auto max-w-6xl space-y-14 px-6 pt-8">
+        {props.similar.map((shelf) => (
+          <BookShelf key={shelf.title} {...shelf} />
+        ))}
       </div>
     </>
   );
