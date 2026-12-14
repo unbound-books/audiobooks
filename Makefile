@@ -1,4 +1,4 @@
-.PHONY: install dev run test
+.PHONY: install dev run test e2e
 
 install:
 	uv sync
@@ -14,3 +14,6 @@ run:
 
 test:
 	uv run pytest
+
+e2e:
+	cd e2e && npm test
