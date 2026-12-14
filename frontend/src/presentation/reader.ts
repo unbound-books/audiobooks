@@ -35,3 +35,8 @@ export function chapterViews(
 export function placeLabel(position: number): string {
   return `${Math.round(position * 100)}% of book`;
 }
+
+export function pagesLeftLabel(left: number): string {
+  if (left <= 0) return "Last page of chapter";
+  return left === 1 ? "1 page left" : `${left} pages left`;
+}

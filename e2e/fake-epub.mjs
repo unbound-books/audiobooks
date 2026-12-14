@@ -1,9 +1,12 @@
 // A small EPUB: an uncompressed zip, which is all the format asks for.
 import { crc32 } from "node:zlib";
 
+// the first chapter takes several pages
+const nights = Array.from({ length: 60 }, (_, i) => `Night ${i + 1} was dark and stormy. Nobody was about.`);
+
 const CHAPTERS = [
-  ["One", "It was a dark and stormy night. Nobody was about."],
-  ["Two", "The morning came at last. Everybody was about."],
+  ["One", nights],
+  ["Two", ["The morning came at last. Everybody was about."]],
 ];
 
 function zip(files) {
@@ -62,8 +65,8 @@ export const EPUB = zip([
       (i) => `<navPoint><navLabel><text>Chapter ${CHAPTERS[i][0]}</text></navLabel><content src="${i}.xhtml"/></navPoint>`,
     )}</navMap></ncx>`,
   ],
-  ...CHAPTERS.map(([name, text], i) => [
+  ...CHAPTERS.map(([name, paragraphs], i) => [
     `${i}.xhtml`,
-    `<html xmlns="http://www.w3.org/1999/xhtml"><body><h2>Chapter ${name}</h2><p>${text}</p></body></html>`,
+    `<html xmlns="http://www.w3.org/1999/xhtml"><body><h2>Chapter ${name}</h2>${paragraphs.map((text) => `<p>${text}</p>`).join("")}</body></html>`,
   ]),
 ]);

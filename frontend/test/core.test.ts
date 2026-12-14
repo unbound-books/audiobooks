@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { putEntry, removeBook } from "../src/core/library";
 import { advance, initPlayer } from "../src/core/player";
+import { pageShowing, sentenceOn } from "../src/core/pages";
 import { partAt, positionOf } from "../src/core/position";
 import { links, parseRoute } from "../src/core/route";
 
@@ -41,4 +42,13 @@ test("finds the part it saved a position in", () => {
   }
   expect(partAt(lengths, positionOf(lengths, 1, 0.5))).toEqual({ index: 1, within: 0.5 });
   expect(partAt(lengths, 1).index).toBe(2);
+});
+
+test("turns the page only when the sentence isn't on it", () => {
+  const spans = [{ from: 0, to: 0 }, { from: 0, to: 1 }, { from: 1, to: 2 }];
+
+  expect(pageShowing(spans[1], 1)).toBe(1);
+  expect(pageShowing(spans[2], 0)).toBe(1);
+  expect(sentenceOn(spans, 1)).toBe(2);
+  expect(sentenceOn(spans, 2)).toBeUndefined();
 });

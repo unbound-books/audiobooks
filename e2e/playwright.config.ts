@@ -24,7 +24,8 @@ export default defineConfig({
       url: `${BACKEND}/api/`,
     },
     {
-      command: "npx vite --port 5174 --strictPort",
+      // the lock would otherwise stop this while a dev server is up
+      command: "npx vite --port 5174 --strictPort --bypass-lock",
       cwd: "../frontend",
       env: { BACKEND_URL: BACKEND },
       url: FRONTEND,
