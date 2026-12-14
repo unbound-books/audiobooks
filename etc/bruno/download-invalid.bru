@@ -1,0 +1,21 @@
+meta {
+  name: Download in an unknown format
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/books/84/download
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "format": "pdf"
+  }
+}
+
+assert {
+  res.status: eq 422
+}
