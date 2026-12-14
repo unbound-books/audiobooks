@@ -15,15 +15,17 @@ import { Shell } from "./Shell";
 
 export function App() {
   const route = useRoute();
-  const [library, setLibrary] = useLibrary();
+  const [library, actions] = useLibrary();
   const [downloads, download] = useDownloads();
   const shelves = useLoad("shelves", loadShelves) ?? [];
   const page = `${route.page}/${"id" in route ? route.id : ""}`;
 
   useScrollToTop(page);
 
+  if (!library) return null;
+
   if (route.page === "read") {
-    return <ReaderContainer key={route.id} {...route} library={library} onChange={setLibrary} />;
+    return <ReaderContainer key={route.id} {...route} library={library} actions={actions} />;
   }
 
   const nav = [
@@ -52,7 +54,7 @@ export function App() {
           key={route.id}
           id={route.id}
           library={library}
-          onChange={setLibrary}
+          actions={actions}
           downloads={downloads}
           onDownload={download}
         />

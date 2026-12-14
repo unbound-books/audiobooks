@@ -8,6 +8,8 @@ from unbound_audiobooks.adapters.api.downloads import (
     downloads_router,
 )
 from unbound_audiobooks.adapters.api.library import library_router
+from unbound_audiobooks.adapters.api.shelves import shelves_router
+from unbound_audiobooks.adapters.shelves.sqlite import SqliteReadingShelves
 from unbound_audiobooks.adapters.downloads.book_downloads import UnboundBooksDownloads
 from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
 from unbound_audiobooks.lib.http_client import HttpClient
@@ -19,6 +21,12 @@ from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
 from unbound_audiobooks.core.use_cases.view_library import ViewLibrary
+from unbound_audiobooks.core.use_cases.finish_book import FinishBook
+from unbound_audiobooks.core.use_cases.start_book import StartBook
+from unbound_audiobooks.core.use_cases.want_book import WantBook
+from unbound_audiobooks.core.use_cases.remove_from_shelves import RemoveFromShelves
+from unbound_audiobooks.core.use_cases.save_progress import SaveProgress
+from unbound_audiobooks.core.use_cases.view_shelves import ViewShelves
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
 UNBOUND_BOOKS_URL = os.environ.get("UNBOUND_BOOKS_URL", "http://127.0.0.1:8000")
@@ -41,7 +49,9 @@ def create_app(
         FolderBookFiles(data / "books"),
         DownloadProgress(),
     )
-    library = SqliteUserLibrary(SqliteClient(data / "library.db"))
+    database = SqliteClient(data / "library.db")
+    library = SqliteUserLibrary(database)
+    shelves = SqliteReadingShelves(database)
     download_book = DownloadBook(downloads, library)
     api.include_router(
         downloads_router(
@@ -49,6 +59,16 @@ def create_app(
         )
     )
     api.include_router(library_router(ViewLibrary(library)))
+    api.include_router(
+        shelves_router(
+            ViewShelves(shelves),
+            WantBook(shelves),
+            StartBook(shelves),
+            FinishBook(shelves),
+            SaveProgress(shelves),
+            RemoveFromShelves(shelves),
+        )
+    )
     app.include_router(api)
     add_error_handlers(app)
     return app

@@ -1,0 +1,15 @@
+meta {
+  name: Remove from the shelves
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/shelves/84
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

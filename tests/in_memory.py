@@ -59,3 +59,22 @@ class InMemoryUserLibrary:
 
     def books(self):
         return [LibraryBook(*book) for book in self._books]
+
+
+class InMemoryReadingShelves:
+    def __init__(self):
+        # the most recently touched comes first
+        self._entries = []
+
+    def find(self, book_id):
+        return next((e for e in self._entries if e.book_id == book_id), None)
+
+    def put(self, entry):
+        self.remove(entry.book_id)
+        self._entries.insert(0, entry)
+
+    def remove(self, book_id):
+        self._entries = [e for e in self._entries if e.book_id != book_id]
+
+    def entries(self):
+        return list(self._entries)

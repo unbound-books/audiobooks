@@ -1,0 +1,21 @@
+meta {
+  name: Save progress
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/api/shelves/84/progress
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "progress": 0.5
+  }
+}
+
+assert {
+  res.status: eq 200
+}

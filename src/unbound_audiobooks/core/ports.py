@@ -2,6 +2,7 @@ from typing import Protocol
 
 from .domain.book import Format, LibraryBook
 from .domain.download import Download
+from .domain.shelf import ShelfEntry
 
 
 class DownloadWatch(Protocol):
@@ -39,3 +40,19 @@ class UserLibrary(Protocol):
     def has(self, book_id: int, book_format: Format) -> bool: ...
 
     def books(self) -> list[LibraryBook]: ...
+
+
+class ReadingShelves(Protocol):
+    """The books the user wants to read, is reading or has finished."""
+
+    def find(self, book_id: int) -> ShelfEntry | None: ...
+
+    def put(self, entry: ShelfEntry) -> None:
+        """Replaces the book's entry, which becomes the most recently touched."""
+        ...
+
+    def remove(self, book_id: int) -> None: ...
+
+    def entries(self) -> list[ShelfEntry]:
+        """The most recently touched comes first."""
+        ...

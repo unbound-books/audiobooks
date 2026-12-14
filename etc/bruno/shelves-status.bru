@@ -1,0 +1,21 @@
+meta {
+  name: Move to a shelf
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/shelves/84/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "want"
+  }
+}
+
+assert {
+  res.status: eq 200
+}

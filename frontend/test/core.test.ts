@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
-import { removeBook, setStatus, updateProgress } from "../src/core/library";
+import { putEntry, removeBook } from "../src/core/library";
 import { advance, initPlayer } from "../src/core/player";
 import { links, parseRoute } from "../src/core/route";
 
-test("keeps the latest book first, and its progress when shelved again", () => {
-  let library = updateProgress({ entries: [] }, { bookId: 1, progress: 0.4 });
-  library = setStatus(library, { bookId: 2, status: "want" });
-  library = setStatus(library, { bookId: 1, status: "want" });
+test("keeps one entry per book, the latest saved first", () => {
+  let library = putEntry({ entries: [] }, { bookId: 1, status: "reading", progress: 0.4 });
+  library = putEntry(library, { bookId: 2, status: "want", progress: 0 });
+  library = putEntry(library, { bookId: 1, status: "finished", progress: 1 });
 
   expect(library.entries).toEqual([
-    { bookId: 1, status: "want", progress: 0.4 },
+    { bookId: 1, status: "finished", progress: 1 },
     { bookId: 2, status: "want", progress: 0 },
   ]);
   expect(removeBook(library, { bookId: 1 }).entries).toHaveLength(1);

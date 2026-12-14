@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { findEntry, updateProgress, type Library } from "@/core/library";
+import { findEntry, type Library } from "@/core/library";
 import { advance, initPlayer, seek, setRate, togglePlay, type Player } from "@/core/player";
 import { links } from "@/core/route";
 import { getBooks, getSample } from "@/io/catalog";
 import { authorLine, shortTitle } from "@/presentation/books";
 import { toSentences, type Sentence } from "@/presentation/reader";
+import type { LibraryActions } from "../hooks/useLibrary";
 import { useLoad } from "../hooks/useLoad";
 import { useNarration } from "../hooks/useNarration";
 import { Reader } from "../pages/Reader";
@@ -13,7 +14,7 @@ type Props = {
   id: number;
   listen: boolean;
   library: Library;
-  onChange: (change: (library: Library) => Library) => void;
+  actions: LibraryActions;
 };
 
 export function ReaderContainer(props: Props) {
@@ -36,7 +37,7 @@ function Reading({
   id,
   listen,
   library,
-  onChange,
+  actions,
   ...text
 }: Props & { title: string; author: string; paragraphs: Sentence[][] }) {
   const sentences = text.paragraphs.flat();
@@ -56,7 +57,7 @@ function Reading({
   useEffect(() => {
     if (moved || player.index !== start) {
       setMoved(true);
-      onChange((l) => updateProgress(l, { bookId: id, progress: player.index / player.total }));
+      actions.readTo(id, player.index / player.total);
     }
   }, [player.index]);
 
