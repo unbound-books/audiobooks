@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from unbound_audiobooks.adapters.api.downloads import (
     add_error_handlers,
@@ -44,11 +45,14 @@ from unbound_audiobooks.core.use_cases.view_popular import ViewPopular
 from unbound_audiobooks.core.use_cases.view_similar import ViewSimilar
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
+FRONTEND = Path(os.environ.get("FRONTEND_DIR", "frontend/dist"))
 UNBOUND_BOOKS_URL = os.environ.get("UNBOUND_BOOKS_URL", "http://127.0.0.1:8000")
 
 
 def create_app(
-    data: Path = DATA, unbound_books_url: str = UNBOUND_BOOKS_URL
+    data: Path = DATA,
+    unbound_books_url: str = UNBOUND_BOOKS_URL,
+    frontend: Path = FRONTEND,
 ) -> FastAPI:
     app = FastAPI(title="Unbound Audiobooks")
 
@@ -101,6 +105,8 @@ def create_app(
     )
     app.include_router(api)
     add_error_handlers(app)
+    if frontend.is_dir():
+        app.mount("/", StaticFiles(directory=frontend, html=True))
     return app
 
 
