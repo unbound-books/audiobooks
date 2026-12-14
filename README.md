@@ -6,6 +6,8 @@ it or have an AI voice read it to you, and pick up where you left off.
 It gets its catalog from [Unbound Books](https://github.com/unbound-books/books),
 which has to be running.
 
+![The home page, with a featured book above a row of novels](docs/home.jpg)
+
 ## Requirements
 
 - [uv](https://docs.astral.sh/uv/), which also takes care of Python 3.13
