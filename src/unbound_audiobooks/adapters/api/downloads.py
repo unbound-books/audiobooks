@@ -10,7 +10,6 @@ from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel
 
-from unbound_audiobooks.core.domain.book import Format
 from unbound_audiobooks.core.domain.download import DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
@@ -21,13 +20,8 @@ from unbound_audiobooks.core.use_cases.check_book import CheckBook
 INTERVAL = 0.2
 
 
-class DownloadRequest(BaseModel):
-    format: Format
-
-
 class DownloadEvent(BaseModel):
     book_id: int
-    format: Format
     state: DownloadState
     received: int
     total: int | None
@@ -47,18 +41,15 @@ def downloads_router(
 ) -> APIRouter:
     router = APIRouter(tags=["downloads"])
 
-    def run(book_id: int, book_format: Format) -> None:
+    def run(book_id: int) -> None:
         # the stream already tells how these went
         with suppress(BookUnavailable, DownloadFailed):
-            download_book.execute(book_id, book_format)
+            download_book.execute(book_id)
 
     @router.post("/books/{book_id}/download", status_code=202, response_class=Response)
-    def download(
-        book_id: Annotated[int, Path(ge=1, lt=2**63)],
-        request: DownloadRequest,
-    ) -> None:
-        check_book.execute(book_id, request.format)
-        start(lambda: run(book_id, request.format))
+    def download(book_id: Annotated[int, Path(ge=1, lt=2**63)]) -> None:
+        check_book.execute(book_id)
+        start(lambda: run(book_id))
 
     @router.get("/downloads", response_class=EventSourceResponse)
     async def stream() -> AsyncIterator[DownloadEvent]:

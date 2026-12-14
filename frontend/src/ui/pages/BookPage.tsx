@@ -12,9 +12,8 @@ import {
 import { BookCover } from "../BookCover";
 import { BookShelf } from "../BookShelf";
 import type { CoverLinkProps } from "../CoverLink";
-import { DownloadMenu, type DownloadMenuProps } from "../DownloadMenu";
+import { BookActions, type BookActionsProps } from "../BookActions";
 import { Glow } from "../Glow";
-import { ReadActions } from "../ReadActions";
 
 type Props = {
   title: string;
@@ -25,10 +24,10 @@ type Props = {
   subjects: { label: string; href: string }[];
   readHref: string;
   listenHref: string;
+  download: BookActionsProps["download"];
   shelfLabel: string;
   statuses: { label: string; selected: boolean; onSelect: () => void }[];
   onRemove?: () => void;
-  download: DownloadMenuProps;
   similar: ComponentProps<typeof BookShelf>["covers"];
 };
 
@@ -55,7 +54,7 @@ export function BookPage(props: Props) {
               <Download className="size-3.5" /> {props.downloads} downloads
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <ReadActions readHref={props.readHref} listenHref={props.listenHref} />
+              <BookActions download={props.download} readHref={props.readHref} listenHref={props.listenHref} />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button size="lg" variant="outline" className="rounded-full border-white/20 bg-transparent px-6">
@@ -76,7 +75,6 @@ export function BookPage(props: Props) {
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <DownloadMenu {...props.download} />
             </div>
             <p className="mt-8 leading-relaxed text-foreground/80">{props.synopsis}</p>
             <ul className="mt-6 flex flex-wrap gap-2">

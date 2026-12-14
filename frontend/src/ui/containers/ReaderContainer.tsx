@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { findEntry, type Library } from "@/core/library";
-import { advance, initPlayer, seek, setRate, togglePlay, type Player } from "@/core/player";
+import { advance, initPlayer, seek, togglePlay, type Player } from "@/core/player";
+import { partAt, positionOf } from "@/core/position";
 import { links } from "@/core/route";
-import { getBooks, getSample } from "@/io/catalog";
-import { authorLine, shortTitle } from "@/presentation/books";
-import { toSentences, type Sentence } from "@/presentation/reader";
+import { getBooks } from "@/io/catalog";
+import { loadChapter, loadContents, type Chapter, type Contents } from "@/io/reading";
+import { shortTitle } from "@/presentation/books";
+import { chapterViews, placeLabel, toSentences } from "@/presentation/reader";
 import type { LibraryActions } from "../hooks/useLibrary";
 import { useLoad } from "../hooks/useLoad";
 import { useNarration } from "../hooks/useNarration";
+import { MissingBook } from "../pages/MissingBook";
 import { Reader } from "../pages/Reader";
 
 type Props = {
@@ -19,59 +22,118 @@ type Props = {
 
 export function ReaderContainer(props: Props) {
   const book = useLoad(`book ${props.id}`, () => getBooks([props.id]))?.[0];
-  const sample = useLoad(`sample ${props.id}`, () => getSample(props.id));
+  const contents = useLoad(`contents ${props.id}`, () => loadContents(props.id));
 
-  if (!book || !sample) return null;
+  if (!book || contents === undefined) return null;
+  if (!contents?.length) return <MissingBook backHref={links.book(props.id)} />;
 
   return (
-    <Reading
-      {...props}
-      title={shortTitle(book.title)}
-      author={authorLine(book.authors)}
-      paragraphs={toSentences(sample)}
+    <Reading {...props} title={shortTitle(book.title)} contents={contents} />
+  );
+}
+
+type Text = { title: string; contents: Contents };
+
+/** Which chapter is open, and what stays the same from one chapter to the next. */
+function Reading({ id, listen, library, actions, contents, ...about }: Props & Text) {
+  const lengths = contents.map((chapter) => chapter.length);
+  const [place, setPlace] = useState(() => {
+    const { index, within } = partAt(lengths, findEntry(library, id)?.progress ?? 0);
+    return { number: index + 1, within, playing: listen };
+  });
+  const [rate, setRate] = useState(1);
+  const [size, setSize] = useState(1);
+  const chapter = useLoad(`chapter ${id} ${place.number}`, () => loadChapter(id, place.number));
+
+  if (!chapter) return null;
+
+  const open = (number: number, playing: boolean) => {
+    setPlace({ number, within: 0, playing });
+    actions.readTo(id, positionOf(lengths, number - 1));
+  };
+
+  return (
+    <ReadingChapter
+      // each chapter has its own player
+      key={chapter.number}
+      {...about}
+      backHref={links.book(id)}
+      chapter={chapter}
+      contents={contents}
+      start={place}
+      rate={rate}
+      size={size}
+      onRate={setRate}
+      onSize={setSize}
+      onOpen={open}
+      onRead={(within) => actions.readTo(id, positionOf(lengths, chapter.number - 1, within))}
     />
   );
 }
 
-function Reading({
-  id,
-  listen,
-  library,
-  actions,
-  ...text
-}: Props & { title: string; author: string; paragraphs: Sentence[][] }) {
-  const sentences = text.paragraphs.flat();
+type ChapterProps = {
+  title: string;
+  backHref: string;
+  chapter: Chapter;
+  contents: Contents;
+  start: { within: number; playing: boolean };
+  rate: number;
+  size: number;
+  onRate: (rate: number) => void;
+  onSize: (size: number) => void;
+  onOpen: (number: number, playing: boolean) => void;
+  onRead: (within: number) => void;
+};
+
+function ReadingChapter({ chapter, contents, start, onOpen, onRead, ...view }: ChapterProps) {
+  const paragraphs = toSentences(chapter.paragraphs);
+  const sentences = paragraphs.flat();
+  const lengths = sentences.map((sentence) => sentence.text.length);
   const [player, setPlayer] = useState<Player>(() =>
     initPlayer({
       total: sentences.length,
-      progress: findEntry(library, id)?.progress ?? 0,
-      playing: listen && sentences.length > 0,
+      index: partAt(lengths, start.within).index,
+      playing: start.playing,
     }),
   );
 
-  useNarration(sentences[player.index]?.text, player.playing, player.rate, () => setPlayer(advance));
+  // the place is only saved once we move, so that just looking changes nothing
+  const move = (next: Player) => {
+    setPlayer(next);
+    if (next.index !== player.index) onRead(positionOf(lengths, next.index));
+  };
 
-  // remember the place once we move, so that just looking changes nothing
-  const [start] = useState(player.index);
-  const [moved, setMoved] = useState(false);
-  useEffect(() => {
-    if (moved || player.index !== start) {
-      setMoved(true);
-      actions.readTo(id, player.index / player.total);
-    }
-  }, [player.index]);
+  const previous = contents.find((c) => c.number === chapter.number - 1);
+  const next = contents.find((c) => c.number === chapter.number + 1);
+
+  useNarration(player.index, sentences[player.index]?.text, player.playing, view.rate, () => {
+    // listening carries on into the next chapter
+    if (next && player.index === player.total - 1) onOpen(next.number, true);
+    else move(advance(player));
+  });
+
+  const position = positionOf(
+    contents.map((c) => c.length),
+    chapter.number - 1,
+    positionOf(lengths, player.index),
+  );
+  const turnTo = (other?: { number: number; title: string }) =>
+    other && { label: other.title, onSelect: () => onOpen(other.number, player.playing) };
 
   return (
     <Reader
-      {...text}
-      backHref={links.book(id)}
+      {...view}
+      heading={chapter.title}
+      chapters={chapterViews(contents, chapter.number, (number) => onOpen(number, player.playing))}
+      paragraphs={paragraphs}
+      previous={turnTo(previous)}
+      next={turnTo(next)}
+      place={placeLabel(position)}
       current={player.index}
       total={player.total}
       playing={player.playing}
-      rate={player.rate}
-      onSeek={(index) => setPlayer((p) => seek(p, { index }))}
+      onSeek={(index) => move(seek(player, { index }))}
       onToggle={() => setPlayer(togglePlay)}
-      onRate={(rate) => setPlayer((p) => setRate(p, { rate }))}
     />
   );
 }

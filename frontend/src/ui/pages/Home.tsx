@@ -6,7 +6,7 @@ import { Progress } from "@/ui/shadcn/progress";
 import { BookCover } from "../BookCover";
 import { BookShelf } from "../BookShelf";
 import { Glow } from "../Glow";
-import { ReadActions } from "../ReadActions";
+import { BookActions, type BookActionsProps } from "../BookActions";
 import type { CoverLinkProps } from "../CoverLink";
 import { GenreTiles } from "./GenreTiles";
 
@@ -15,10 +15,17 @@ type Props = {
     genre: string;
     cover: CoverLinkProps;
     synopsis: string;
+    download: BookActionsProps["download"];
     readHref: string;
     listenHref: string;
   };
-  continuing: { cover: CoverLinkProps; percent: number; readHref: string; listenHref: string }[];
+  continuing: {
+    cover: CoverLinkProps;
+    percent: number;
+    downloaded: boolean;
+    readHref: string;
+    listenHref: string;
+  }[];
   shelves: ComponentProps<typeof BookShelf>[];
   ranked: { rank: number; cover: CoverLinkProps; detail: string }[];
   tiles: ComponentProps<typeof GenreTiles>["tiles"];
@@ -45,7 +52,7 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
             <p className="mt-3 text-lg text-foreground/80">{hero.cover.author}</p>
             <p className="mt-4 line-clamp-3 leading-relaxed text-muted-foreground">{hero.synopsis}</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3 md:justify-start">
-              <ReadActions readHref={hero.readHref} listenHref={hero.listenHref} />
+              <BookActions download={hero.download} readHref={hero.readHref} listenHref={hero.listenHref} />
             </div>
           </div>
         </div>
@@ -56,7 +63,7 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
           <section>
             <h2 className={heading}>Jump back in</h2>
             <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {continuing.map(({ cover, percent, readHref, listenHref }) => (
+              {continuing.map(({ cover, percent, downloaded, readHref, listenHref }) => (
                 <li key={cover.id} className="flex items-center gap-4 rounded-2xl border bg-card p-4">
                   <a href={cover.href}>
                     <BookCover {...cover} size="small" />
@@ -69,18 +76,20 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
                       <span className="text-xs text-muted-foreground tabular-nums">{percent}%</span>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Button asChild size="icon" variant="secondary" className="size-8 rounded-full">
-                      <a href={readHref} aria-label={`Read ${cover.title}`}>
-                        <BookOpen />
-                      </a>
-                    </Button>
-                    <Button asChild size="icon" className="size-8 rounded-full">
-                      <a href={listenHref} aria-label={`Listen to ${cover.title}`}>
-                        <Headphones />
-                      </a>
-                    </Button>
-                  </div>
+                  {downloaded && (
+                    <div className="flex flex-col gap-1.5">
+                      <Button asChild size="icon" variant="secondary" className="size-8 rounded-full">
+                        <a href={readHref} aria-label={`Read ${cover.title}`}>
+                          <BookOpen />
+                        </a>
+                      </Button>
+                      <Button asChild size="icon" className="size-8 rounded-full">
+                        <a href={listenHref} aria-label={`Listen to ${cover.title}`}>
+                          <Headphones />
+                        </a>
+                      </Button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

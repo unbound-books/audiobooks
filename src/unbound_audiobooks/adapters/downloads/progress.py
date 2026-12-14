@@ -5,7 +5,6 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 
-from unbound_audiobooks.core.domain.book import Format
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 
@@ -16,12 +15,12 @@ class ProgressWatch:
     def __init__(self, on_close: Callable[["ProgressWatch"], None]):
         self._on_close = on_close
         # only the latest of each download is worth keeping
-        self._news: dict[tuple[int, Format], Download] = {}
+        self._news: dict[int, Download] = {}
         self._lock = threading.Lock()
 
     def tell(self, download: Download) -> None:
         with self._lock:
-            self._news[download.book_id, download.format] = download
+            self._news[download.book_id] = download
 
     def updates(self) -> list[Download]:
         with self._lock:
@@ -34,20 +33,18 @@ class ProgressWatch:
 
 class DownloadProgress:
     def __init__(self):
-        self._active: dict[tuple[int, Format], Download] = {}
+        self._active: dict[int, Download] = {}
         self._watches: set[ProgressWatch] = set()
         # downloads and watchers run on different threads
         self._lock = threading.Lock()
 
     @contextmanager
-    def track(
-        self, book_id: int, book_format: Format
-    ) -> Iterator[Callable[[int, int | None], None]]:
+    def track(self, book_id: int) -> Iterator[Callable[[int, int | None], None]]:
         """Follows a download for as long as the block runs, and tells how it ended.
 
         Gives a function to report the bytes received, and the total when known.
         """
-        download = Download(book_id, book_format)
+        download = Download(book_id)
         self._publish(download)
 
         def on_progress(received: int, total: int | None) -> None:
@@ -76,12 +73,11 @@ class DownloadProgress:
             self._watches.discard(watch)
 
     def _publish(self, download: Download) -> None:
-        key = (download.book_id, download.format)
         with self._lock:
             if download.state == DownloadState.DOWNLOADING:
-                self._active[key] = download
+                self._active[download.book_id] = download
             else:
-                self._active.pop(key, None)
+                self._active.pop(download.book_id, None)
 
             for watch in self._watches:
                 watch.tell(download)

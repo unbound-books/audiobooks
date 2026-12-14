@@ -3,6 +3,7 @@ import type { Downloads } from "../core/downloads";
 import type { Library, Status } from "../core/library";
 import { links } from "../core/route";
 import { coverView, coverViews } from "./books";
+import { isDownloaded } from "./downloads";
 
 export const statusLabels: Record<Status, string> = {
   reading: "Reading",
@@ -20,6 +21,7 @@ export function continueViews(library: Library, books: Book[], downloads: Downlo
       return {
         cover: coverView(book, downloads),
         percent: Math.round(entry.progress * 100),
+        downloaded: isDownloaded(downloads, book.id),
         readHref: links.read(book.id),
         listenHref: links.listen(book.id),
       };

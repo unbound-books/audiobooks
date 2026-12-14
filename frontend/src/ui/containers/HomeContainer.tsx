@@ -7,9 +7,14 @@ import { continueViews } from "@/presentation/library";
 import { useLoad } from "../hooks/useLoad";
 import { Home } from "../pages/Home";
 
-type Props = { shelves: Shelf[]; library: Library; downloads: Downloads };
+type Props = {
+  shelves: Shelf[];
+  library: Library;
+  downloads: Downloads;
+  onDownload: (bookId: number) => void;
+};
 
-export function HomeContainer({ shelves, library, downloads }: Props) {
+export function HomeContainer({ shelves, library, downloads, onDownload }: Props) {
   const ids = library.entries.map((entry) => entry.bookId);
   const mine = useLoad(ids.join(), () => getBooks(ids));
   const popular = useLoad("popular", loadPopular);
@@ -17,9 +22,11 @@ export function HomeContainer({ shelves, library, downloads }: Props) {
 
   if (!featured || !mine || !popular) return null;
 
+  const hero = heroView(featured, downloads);
+
   return (
     <Home
-      hero={heroView(featured, downloads)}
+      hero={{ ...hero, download: { ...hero.download, onDownload: () => onDownload(featured.id) } }}
       continuing={continueViews(library, mine, downloads)}
       shelves={shelfViews(shelves, downloads)}
       ranked={rankedViews(popular, downloads)}

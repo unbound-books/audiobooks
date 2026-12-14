@@ -1,6 +1,5 @@
 import type { Book, Shelf } from "../core/book";
 import catalog from "./catalog.json";
-import samples from "./samples.json";
 
 // stands in for the backend until there is one
 
@@ -49,9 +48,4 @@ export function getSimilar(id: number): Promise<Book[]> {
   const genre = byId.get(id)?.genre;
 
   return respond(mostDownloaded(books.filter((b) => b.genre === genre && b.id !== id)).slice(0, 12));
-}
-
-/** The opening paragraphs, for the few books we have them for. */
-export function getSample(id: number): Promise<string[]> {
-  return respond((samples as Record<string, string[]>)[id] ?? []);
 }

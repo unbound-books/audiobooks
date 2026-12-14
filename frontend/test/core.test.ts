@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { putEntry, removeBook } from "../src/core/library";
 import { advance, initPlayer } from "../src/core/player";
+import { partAt, positionOf } from "../src/core/position";
 import { links, parseRoute } from "../src/core/route";
 
 test("keeps one entry per book, the latest saved first", () => {
@@ -16,7 +17,7 @@ test("keeps one entry per book, the latest saved first", () => {
 });
 
 test("resumes where we were and stops after the last sentence", () => {
-  const player = initPlayer({ total: 4, progress: 0.5, playing: true });
+  const player = initPlayer({ total: 4, index: 2, playing: true });
 
   expect(player.index).toBe(2);
   expect(advance(advance(player))).toMatchObject({ index: 3, playing: false });
@@ -30,4 +31,14 @@ test("reads back the links it makes", () => {
     genre: "Novels",
   });
   expect(parseRoute("#/nowhere")).toEqual({ page: "home" });
+});
+
+test("finds the part it saved a position in", () => {
+  const lengths = [7, 30, 13];
+
+  for (const index of [0, 1, 2]) {
+    expect(partAt(lengths, positionOf(lengths, index))).toMatchObject({ index });
+  }
+  expect(partAt(lengths, positionOf(lengths, 1, 0.5))).toEqual({ index: 1, within: 0.5 });
+  expect(partAt(lengths, 1).index).toBe(2);
 });

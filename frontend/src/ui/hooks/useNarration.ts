@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { speak } from "@/io/speech";
 
 export function useNarration(
+  /** tells apart two sentences that say the same */
+  index: number,
   text: string | undefined,
   playing: boolean,
   rate: number,
@@ -9,5 +11,5 @@ export function useNarration(
 ) {
   useEffect(() => {
     if (playing && text) return speak(text, rate, onDone);
-  }, [text, playing, rate]);
+  }, [index, text, playing, rate]);
 }

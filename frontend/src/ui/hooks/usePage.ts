@@ -10,12 +10,13 @@ export function useScrollToTop(page: string) {
 }
 
 /** Keeps the element in the middle of the screen while following along. */
-export function useFollow(elementId: string, following: boolean) {
+export function useFollow(elementId: string, following: boolean, atStart: boolean) {
   const arrived = useRef(false);
 
   useEffect(() => {
-    // on arrival too, to open where we left off
-    if (following || !arrived.current) scrollToCentre(elementId);
+    // on arrival too, to open where we left off, or at the top of a new chapter
+    if (!arrived.current && atStart) scrollToTop();
+    else if (following || !arrived.current) scrollToCentre(elementId);
     arrived.current = true;
   }, [elementId, following]);
 }

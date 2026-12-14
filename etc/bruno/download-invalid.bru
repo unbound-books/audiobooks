@@ -1,19 +1,13 @@
 meta {
-  name: Download in an unknown format
+  name: Download an invalid id
   type: http
   seq: 5
 }
 
 post {
-  url: {{baseUrl}}/api/books/84/download
-  body: json
+  url: {{baseUrl}}/api/books/0/download
+  body: none
   auth: none
-}
-
-body:json {
-  {
-    "format": "pdf"
-  }
 }
 
 assert {

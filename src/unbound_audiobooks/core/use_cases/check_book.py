@@ -1,4 +1,3 @@
-from ..domain.book import Format
 from ..ports import BookDownloads
 
 
@@ -8,5 +7,5 @@ class CheckBook:
     def __init__(self, downloads: BookDownloads):
         self._downloads = downloads
 
-    def execute(self, book_id: int, book_format: Format) -> None:
-        self._downloads.check(book_id, book_format)
+    def execute(self, book_id: int) -> None:
+        self._downloads.check(book_id)

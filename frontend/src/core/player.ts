@@ -1,15 +1,14 @@
-/** Where we are in a text, counted in sentences, and whether it is being read aloud. */
+/** Where we are in a chapter, counted in sentences, and whether it is being read aloud. */
 export type Player = {
   index: number;
   total: number;
   playing: boolean;
-  rate: number;
 };
 
-export function initPlayer(event: { total: number; progress: number; playing: boolean }): Player {
-  const player = { index: 0, total: event.total, playing: event.playing, rate: 1 };
+export function initPlayer(event: { total: number; index: number; playing: boolean }): Player {
+  const player = { index: 0, total: event.total, playing: event.playing };
 
-  return seek(player, { index: Math.round(event.progress * event.total) });
+  return seek(player, { index: event.index });
 }
 
 export function seek(player: Player, event: { index: number }): Player {
@@ -24,8 +23,4 @@ export function togglePlay(player: Player): Player {
 export function advance(player: Player): Player {
   if (player.index >= player.total - 1) return { ...player, playing: false };
   return seek(player, { index: player.index + 1 });
-}
-
-export function setRate(player: Player, event: { rate: number }): Player {
-  return { ...player, rate: event.rate };
 }

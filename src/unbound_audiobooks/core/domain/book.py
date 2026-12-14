@@ -1,13 +1,12 @@
 from dataclasses import dataclass
-from enum import StrEnum
-
-
-class Format(StrEnum):
-    EPUB = "epub"
-    TXT = "txt"
 
 
 @dataclass(frozen=True)
-class LibraryBook:
-    book_id: int
-    format: Format
+class Chapter:
+    title: str
+    paragraphs: list[str]
+
+    @property
+    def length(self) -> int:
+        """In characters, which tells how much of the book it is."""
+        return sum(len(paragraph) for paragraph in self.paragraphs)

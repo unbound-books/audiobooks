@@ -1,8 +1,8 @@
-import type { Download, Format } from "../core/downloads";
+import type { Download } from "../core/downloads";
 
 const RETRY_AFTER = 3000;
 
-type BookResponse = { book_id: number; format: Format };
+type BookResponse = { book_id: number };
 
 type EventResponse = BookResponse & {
   state: Download["state"];
@@ -10,31 +10,27 @@ type EventResponse = BookResponse & {
   total: number | null;
 };
 
-async function loadKept(): Promise<{ bookId: number; format: Format }[]> {
+async function loadKept(): Promise<number[]> {
   const response = await fetch("/api/library");
   if (!response.ok) throw new Error(`Couldn't load the library: ${response.status}`);
 
   const books: BookResponse[] = await response.json();
-  return books.map(({ book_id, format }) => ({ bookId: book_id, format }));
+  return books.map(({ book_id }) => book_id);
 }
 
-export async function requestDownload(bookId: number, format: Format): Promise<void> {
-  const response = await fetch(`/api/books/${bookId}/download`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ format }),
-  });
+export async function requestDownload(bookId: number): Promise<void> {
+  const response = await fetch(`/api/books/${bookId}/download`, { method: "POST" });
   if (!response.ok) throw new Error(`Couldn't download book ${bookId}: ${response.status}`);
 }
 
-function toDownload({ book_id, format, state, received, total }: EventResponse): Download {
-  return { bookId: book_id, format, state, received, total };
+function toDownload({ book_id, state, received, total }: EventResponse): Download {
+  return { bookId: book_id, state, received, total };
 }
 
 type Handlers = {
   /** on every connection, before the server tells what is under way */
   onConnect: () => void;
-  onKept: (books: { bookId: number; format: Format }[]) => void;
+  onKept: (bookIds: number[]) => void;
   onDownload: (download: Download) => void;
 };
 

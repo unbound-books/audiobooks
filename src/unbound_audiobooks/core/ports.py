@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from .domain.book import Format, LibraryBook
+from .domain.book import Chapter
 from .domain.download import Download
 from .domain.shelf import ShelfEntry
 
@@ -19,11 +19,11 @@ class DownloadWatch(Protocol):
 class BookDownloads(Protocol):
     """The books we download and keep."""
 
-    def check(self, book_id: int, book_format: Format) -> None:
+    def check(self, book_id: int) -> None:
         """Raises BookUnavailable if we can't get it."""
         ...
 
-    def download(self, book_id: int, book_format: Format) -> None:
+    def download(self, book_id: int) -> None:
         """Gets the book and keeps it. Returns once we have it."""
         ...
 
@@ -32,14 +32,22 @@ class BookDownloads(Protocol):
         ...
 
 
+class BookTexts(Protocol):
+    """What there is to read in the books we keep."""
+
+    def chapters(self, book_id: int) -> list[Chapter]:
+        """In reading order. Raises BookUnavailable if we don't have the book."""
+        ...
+
+
 class UserLibrary(Protocol):
     """The books the user has."""
 
-    def add(self, book_id: int, book_format: Format) -> None: ...
+    def add(self, book_id: int) -> None: ...
 
-    def has(self, book_id: int, book_format: Format) -> bool: ...
+    def has(self, book_id: int) -> bool: ...
 
-    def books(self) -> list[LibraryBook]: ...
+    def books(self) -> list[int]: ...
 
 
 class ReadingShelves(Protocol):

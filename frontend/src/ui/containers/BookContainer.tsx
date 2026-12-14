@@ -1,8 +1,7 @@
-import type { Downloads, Format } from "@/core/downloads";
+import type { Downloads } from "@/core/downloads";
 import { findEntry, type Library, type Status } from "@/core/library";
 import { getBooks, getSimilar } from "@/io/catalog";
 import { bookView, coverViews } from "@/presentation/books";
-import { downloadView } from "@/presentation/downloads";
 import { statusLabels } from "@/presentation/library";
 import type { LibraryActions } from "../hooks/useLibrary";
 import { useLoad } from "../hooks/useLoad";
@@ -13,7 +12,7 @@ type Props = {
   library: Library;
   actions: LibraryActions;
   downloads: Downloads;
-  onDownload: (bookId: number, format: Format) => void;
+  onDownload: (bookId: number) => void;
 };
 
 export function BookContainer({ id, library, actions, downloads, onDownload }: Props) {
@@ -23,11 +22,11 @@ export function BookContainer({ id, library, actions, downloads, onDownload }: P
 
   if (!book || !similar) return null;
 
-  const download = downloadView(downloads, id);
+  const view = bookView(book, downloads);
 
   return (
     <BookPage
-      {...bookView(book, downloads)}
+      {...view}
       shelfLabel={status ? statusLabels[status] : "Add to library"}
       statuses={(Object.keys(statusLabels) as Status[]).map((option) => ({
         label: statusLabels[option],
@@ -35,13 +34,7 @@ export function BookContainer({ id, library, actions, downloads, onDownload }: P
         onSelect: () => actions.shelve(id, option),
       }))}
       onRemove={status && (() => actions.unshelve(id))}
-      download={{
-        ...download,
-        formats: download.formats.map((format) => ({
-          ...format,
-          onSelect: () => onDownload(id, format.format),
-        })),
-      }}
+      download={{ ...view.download, onDownload: () => onDownload(id) }}
       similar={coverViews(similar, downloads)}
     />
   );

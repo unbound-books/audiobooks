@@ -8,6 +8,8 @@ from unbound_audiobooks.adapters.api.downloads import (
     downloads_router,
 )
 from unbound_audiobooks.adapters.api.library import library_router
+from unbound_audiobooks.adapters.api.reading import reading_router
+from unbound_audiobooks.adapters.downloads.texts import EpubBookTexts
 from unbound_audiobooks.adapters.api.shelves import shelves_router
 from unbound_audiobooks.adapters.shelves.sqlite import SqliteReadingShelves
 from unbound_audiobooks.adapters.downloads.book_downloads import UnboundBooksDownloads
@@ -21,6 +23,8 @@ from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
 from unbound_audiobooks.core.use_cases.view_library import ViewLibrary
+from unbound_audiobooks.core.use_cases.view_contents import ViewContents
+from unbound_audiobooks.core.use_cases.read_chapter import ReadChapter
 from unbound_audiobooks.core.use_cases.finish_book import FinishBook
 from unbound_audiobooks.core.use_cases.start_book import StartBook
 from unbound_audiobooks.core.use_cases.want_book import WantBook
@@ -44,9 +48,10 @@ def create_app(
     def read_root():
         return {"message": "Hello from Unbound Audiobooks"}
 
+    files = FolderBookFiles(data / "books")
     downloads = UnboundBooksDownloads(
         UnboundBooksSource(HttpClient(), unbound_books_url),
-        FolderBookFiles(data / "books"),
+        files,
         DownloadProgress(),
     )
     database = SqliteClient(data / "library.db")
@@ -69,6 +74,8 @@ def create_app(
             RemoveFromShelves(shelves),
         )
     )
+    texts = EpubBookTexts(files)
+    api.include_router(reading_router(ViewContents(texts), ReadChapter(texts)))
     app.include_router(api)
     add_error_handlers(app)
     return app

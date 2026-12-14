@@ -18,3 +18,20 @@ export function toSentences(paragraphs: string[]): Sentence[][] {
     return parts.map((text) => ({ index: index++, text }));
   });
 }
+
+export function chapterViews(
+  contents: { number: number; title: string }[],
+  current: number,
+  onSelect: (number: number) => void,
+) {
+  return contents.map(({ number, title }) => ({
+    key: number,
+    label: title,
+    active: number === current,
+    onSelect: () => onSelect(number),
+  }));
+}
+
+export function placeLabel(position: number): string {
+  return `${Math.round(position * 100)}% of book`;
+}

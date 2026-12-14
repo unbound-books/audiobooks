@@ -1,4 +1,3 @@
-from ..domain.book import LibraryBook
 from ..ports import UserLibrary
 
 
@@ -6,5 +5,5 @@ class ViewLibrary:
     def __init__(self, library: UserLibrary):
         self._library = library
 
-    def execute(self) -> list[LibraryBook]:
+    def execute(self) -> list[int]:
         return self._library.books()

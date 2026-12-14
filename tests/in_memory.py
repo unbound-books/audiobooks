@@ -1,4 +1,3 @@
-from unbound_audiobooks.core.domain.book import Format, LibraryBook
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 
@@ -8,7 +7,7 @@ class InMemoryDownloadWatch:
         self.pending = pending
 
     def updates(self):
-        latest = {(d.book_id, d.format): d for d in self.pending}
+        latest = {d.book_id: d for d in self.pending}
         self.pending = []
         return list(latest.values())
 
@@ -17,25 +16,23 @@ class InMemoryDownloadWatch:
 
 
 class InMemoryBookDownloads:
-    def __init__(self, available: set[tuple[int, Format]] | None = None):
+    def __init__(self, available: set[int] | None = None):
         self.available = available or set()
-        self.kept: set[tuple[int, Format]] = set()
+        self.kept: set[int] = set()
         self._watches: list[InMemoryDownloadWatch] = []
 
-    def check(self, book_id, book_format):
-        if (book_id, book_format) not in self.available:
+    def check(self, book_id):
+        if book_id not in self.available:
             raise BookUnavailable(f"There is no book {book_id}")
 
-    def download(self, book_id, book_format):
+    def download(self, book_id):
         try:
-            self.check(book_id, book_format)
+            self.check(book_id)
         except BookUnavailable as error:
-            self.report(
-                Download(book_id, book_format, DownloadState.FAILED, error=str(error))
-            )
+            self.report(Download(book_id, DownloadState.FAILED, error=str(error)))
             raise
-        self.kept.add((book_id, book_format))
-        self.report(Download(book_id, book_format, DownloadState.DONE))
+        self.kept.add(book_id)
+        self.report(Download(book_id, DownloadState.DONE))
 
     def watch(self):
         watch = InMemoryDownloadWatch([])
@@ -47,18 +44,28 @@ class InMemoryBookDownloads:
             watch.pending.append(download)
 
 
+class InMemoryBookTexts:
+    def __init__(self, books):
+        self._books = books
+
+    def chapters(self, book_id):
+        if book_id not in self._books:
+            raise BookUnavailable(f"Book {book_id} isn't downloaded")
+        return self._books[book_id]
+
+
 class InMemoryUserLibrary:
     def __init__(self):
-        self._books: set[tuple[int, Format]] = set()
+        self._books: set[int] = set()
 
-    def add(self, book_id, book_format):
-        self._books.add((book_id, book_format))
+    def add(self, book_id):
+        self._books.add(book_id)
 
-    def has(self, book_id, book_format):
-        return (book_id, book_format) in self._books
+    def has(self, book_id):
+        return book_id in self._books
 
     def books(self):
-        return [LibraryBook(*book) for book in self._books]
+        return list(self._books)
 
 
 class InMemoryReadingShelves:

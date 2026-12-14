@@ -1,19 +1,13 @@
 meta {
-  name: Download a book as text
+  name: Download a book
   type: http
   seq: 2
 }
 
 post {
   url: {{baseUrl}}/api/books/84/download
-  body: json
+  body: none
   auth: none
-}
-
-body:json {
-  {
-    "format": "txt"
-  }
 }
 
 assert {

@@ -1,7 +1,7 @@
 import type { Book, Shelf } from "../core/book";
 import type { Downloads } from "../core/downloads";
 import { links } from "../core/route";
-import { downloadProgress, type Progress } from "./downloads";
+import { downloadProgress, downloadView, type Progress } from "./downloads";
 
 export type CoverView = {
   id: number;
@@ -84,6 +84,7 @@ export function heroView(book: Book, downloads: Downloads) {
     synopsis: blurb(book.synopsis),
     readHref: links.read(book.id),
     listenHref: links.listen(book.id),
+    download: downloadView(downloads, book.id),
   };
 }
 

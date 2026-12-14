@@ -1,8 +1,5 @@
-export type Format = "epub" | "txt";
-
 export type Download = {
   bookId: number;
-  format: Format;
   state: "downloading" | "done" | "failed";
   /** in bytes */
   received: number;
@@ -10,7 +7,7 @@ export type Download = {
   total: number | null;
 };
 
-/** The latest of each book and format, whether under way or already kept. */
+/** The latest of each book, whether under way or already kept. */
 export type Downloads = {
   items: Download[];
 };
@@ -18,33 +15,20 @@ export type Downloads = {
 export const noDownloads: Downloads = { items: [] };
 
 export function trackDownload(downloads: Downloads, event: Download): Downloads {
-  const others = downloads.items.filter(
-    (item) => item.bookId !== event.bookId || item.format !== event.format,
-  );
-
-  return { items: [...others, event] };
+  return { items: [...downloads.items.filter((item) => item.bookId !== event.bookId), event] };
 }
 
-export function startDownload(
-  downloads: Downloads,
-  event: { bookId: number; format: Format },
-): Downloads {
+export function startDownload(downloads: Downloads, event: { bookId: number }): Downloads {
   return trackDownload(downloads, { ...event, state: "downloading", received: 0, total: null });
 }
 
-export function failDownload(
-  downloads: Downloads,
-  event: { bookId: number; format: Format },
-): Downloads {
+export function failDownload(downloads: Downloads, event: { bookId: number }): Downloads {
   return trackDownload(downloads, { ...event, state: "failed", received: 0, total: null });
 }
 
-export function keepBooks(
-  downloads: Downloads,
-  event: { books: { bookId: number; format: Format }[] },
-): Downloads {
-  return event.books.reduce(
-    (kept, book) => trackDownload(kept, { ...book, state: "done", received: 0, total: null }),
+export function keepBooks(downloads: Downloads, event: { bookIds: number[] }): Downloads {
+  return event.bookIds.reduce(
+    (kept, bookId) => trackDownload(kept, { bookId, state: "done", received: 0, total: null }),
     downloads,
   );
 }

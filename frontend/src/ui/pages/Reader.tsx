@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { AArrowDown, AArrowUp, ArrowLeft, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { AArrowDown, AArrowUp, ArrowLeft, List, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/ui/shadcn/button";
 import {
@@ -13,13 +12,19 @@ import { useFollow } from "../hooks/usePage";
 
 type Props = {
   title: string;
-  author: string;
   backHref: string;
+  heading: string;
+  chapters: { key: number; label: string; active: boolean; onSelect: () => void }[];
   paragraphs: { index: number; text: string }[][];
+  previous?: { label: string; onSelect: () => void };
+  next?: { label: string; onSelect: () => void };
+  place: string;
   current: number;
   total: number;
   playing: boolean;
   rate: number;
+  size: number;
+  onSize: (size: number) => void;
   onSeek: (index: number) => void;
   onToggle: () => void;
   onRate: (rate: number) => void;
@@ -28,10 +33,9 @@ type Props = {
 const sizes = ["text-base", "text-lg", "text-xl", "text-2xl"];
 
 export function Reader(props: Props) {
-  const { current, total, playing, onSeek } = props;
-  const [size, setSize] = useState(1);
+  const { current, total, playing, size, onSeek, onSize, previous, next } = props;
 
-  useFollow(`s${current}`, playing);
+  useFollow(`s${current}`, playing, current === 0);
 
   return (
     <div className="min-h-screen pb-36">
@@ -43,24 +47,36 @@ export function Reader(props: Props) {
         </Button>
         <div className="min-w-0 flex-1 text-center">
           <p className="truncate text-sm font-medium">{props.title}</p>
-          <p className="truncate text-xs text-muted-foreground">{props.author}</p>
+          <p className="truncate text-xs text-muted-foreground">{props.heading}</p>
         </div>
-        <Button size="icon" variant="ghost" aria-label="Smaller text" onClick={() => setSize(Math.max(0, size - 1))}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="icon" variant="ghost" aria-label="Chapters">
+              <List />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="max-h-96 w-72">
+            {props.chapters.map(({ key, label, active, onSelect }) => (
+              <DropdownMenuItem key={key} onSelect={onSelect} className={cn(active && "bg-primary/25")}>
+                <span className="truncate">{label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button size="icon" variant="ghost" aria-label="Smaller text" onClick={() => onSize(Math.max(0, size - 1))}>
           <AArrowDown />
         </Button>
-        <Button size="icon" variant="ghost" aria-label="Larger text" onClick={() => setSize(Math.min(sizes.length - 1, size + 1))}>
+        <Button size="icon" variant="ghost" aria-label="Larger text" onClick={() => onSize(Math.min(sizes.length - 1, size + 1))}>
           <AArrowUp />
         </Button>
       </header>
 
       <article className={cn("mx-auto max-w-2xl space-y-6 px-6 pt-12 font-serif leading-[1.8] text-foreground/85", sizes[size])}>
-        {props.paragraphs.length === 0 && (
-          <p className="text-center text-muted-foreground">
-            This mock has no text for this book. Try Pride and Prejudice or Dracula.
-          </p>
-        )}
+        <h1 className="pb-4 text-center text-3xl leading-tight font-medium tracking-tight text-balance text-foreground">
+          {props.heading}
+        </h1>
         {props.paragraphs.map((sentences) => (
-          <p key={sentences[0]?.index}>
+          <p key={sentences[0]?.index} className="whitespace-pre-line">
             {sentences.map(({ index, text }) => (
               <span
                 key={index}
@@ -76,6 +92,20 @@ export function Reader(props: Props) {
             ))}
           </p>
         ))}
+        <nav className="flex justify-between gap-3 pt-10 font-sans">
+          {previous ? (
+            <Button variant="ghost" className="min-w-0 rounded-full" onClick={previous.onSelect}>
+              <span className="truncate">← {previous.label}</span>
+            </Button>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Button variant="secondary" className="min-w-0 rounded-full" onClick={next.onSelect}>
+              <span className="truncate">Next: {next.label} →</span>
+            </Button>
+          )}
+        </nav>
       </article>
 
       {total > 0 && (
@@ -88,7 +118,7 @@ export function Reader(props: Props) {
           />
           <div className="mt-3 grid grid-cols-3 items-center">
             <span className="text-xs text-muted-foreground tabular-nums">
-              Sentence {current + 1} of {total}
+              {props.place}
             </span>
             <div className="flex items-center justify-center gap-3">
               <Button size="icon" variant="ghost" aria-label="Previous sentence" onClick={() => onSeek(current - 1)}>

@@ -46,7 +46,7 @@ export function App() {
 
   return (
     <Shell nav={nav} genres={genres} query={route.page === "search" ? route.query : ""} onSearch={search}>
-      {route.page === "home" && <HomeContainer shelves={shelves} library={library} downloads={downloads} />}
+      {route.page === "home" && <HomeContainer shelves={shelves} library={library} downloads={downloads} onDownload={download} />}
       {route.page === "search" && <SearchContainer {...route} shelves={shelves} downloads={downloads} />}
       {route.page === "library" && <LibraryContainer library={library} downloads={downloads} />}
       {route.page === "book" && (
