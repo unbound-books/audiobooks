@@ -2,7 +2,7 @@
 # Run it with `docker compose up`, then open http://127.0.0.1:8001.
 services:
   books:
-    image: ghcr.io/unbound-books/books:latest
+    image: ghcr.io/unbound-books/books:0.1.0
     volumes:
       - books-data:/app/data
     healthcheck:
@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
 
   audiobooks:
-    image: ghcr.io/unbound-books/audiobooks:latest
+    image: ghcr.io/unbound-books/audiobooks:0.1.0
     build: .
     environment:
       UNBOUND_BOOKS_URL: http://books:8000

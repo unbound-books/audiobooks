@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-slim AS frontend
+# the built files are the same on every platform, so this stage never runs emulated
+FROM --platform=$BUILDPLATFORM node:22-slim AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
