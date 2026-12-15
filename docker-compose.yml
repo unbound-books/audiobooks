@@ -1,0 +1,39 @@
+# The full service: Audiobooks and the catalog it gets its books from.
+# Run it with `docker compose up`, then open http://127.0.0.1:8001.
+services:
+  books:
+    image: ghcr.io/unbound-books/books:0.1.0
+    volumes:
+      - books-data:/app/data
+    healthcheck:
+      # ready once the catalog is imported, which takes a while the first time
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, sys, urllib.request; sys.exit(json.load(urllib.request.urlopen('http://127.0.0.1:8000/health'))['import']['state'] != 'ready')"
+      interval: 10s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+  audiobooks:
+    image: ghcr.io/unbound-books/audiobooks:0.1.0
+    build: .
+    environment:
+      UNBOUND_BOOKS_URL: http://books:8000
+    ports:
+      # only on this machine, as there is no authentication
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - audiobooks-data:/data
+      - model-cache:/models
+    depends_on:
+      books:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  books-data:
+  audiobooks-data:
+  model-cache:
