@@ -2,9 +2,11 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/space-grotesk";
 
 @theme inline {
   --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-brand: "Space Grotesk Variable", system-ui, sans-serif;
   --font-serif: "Fraunces Variable", Georgia, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);

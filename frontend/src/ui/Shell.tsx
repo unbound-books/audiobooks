@@ -1,8 +1,9 @@
-import { Compass, Headphones, Home, Library, Search } from "lucide-react";
+import { Compass, Home, Library, Search } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { cn } from "cn";
 import { Input } from "@/ui/shadcn/input";
 import { useSearchShortcut } from "./hooks/usePage";
+import { Logo } from "./Logo";
 
 type Link = { label: string; href: string; active: boolean };
 
@@ -31,10 +32,7 @@ export function Shell({ nav, genres, query, onSearch, children }: Props) {
     <div className="lg:pl-60">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col overflow-y-auto border-r bg-card/40 p-4 lg:flex">
         <a href="#/" className="mb-6 flex items-center gap-2.5 px-2">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Headphones className="size-4" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">unbound</span>
+          <Logo />
         </a>
         <nav className="space-y-1">
           {nav.map(({ label, href, active, icon }) => {
