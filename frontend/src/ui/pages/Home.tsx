@@ -66,7 +66,7 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
         {continuing.length > 0 && (
           <section>
             <h2 className={heading}>Jump back in</h2>
-            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {continuing.map(({ cover, percent, downloaded, readHref, listenHref }) => (
                 <li key={cover.id} className="flex items-center gap-4 rounded-2xl border bg-card p-4">
                   <a href={cover.href}>
@@ -106,7 +106,7 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
 
         <section>
           <h2 className={heading}>Most popular</h2>
-          <ol className="grid gap-x-8 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
+          <ol className="grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
             {ranked.map(({ rank, cover, detail }) => (
               <li key={cover.id}>
                 <a href={cover.href} className="flex items-center gap-4 rounded-xl p-2 hover:bg-white/5">
@@ -115,7 +115,7 @@ export function Home({ hero, continuing, shelves, ranked, tiles }: Props) {
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{cover.title}</span>
                     <span className="block truncate text-sm text-muted-foreground">{cover.author}</span>
-                    <span className="block truncate text-xs text-muted-foreground/70">{detail}</span>
+                    <span className="block text-xs wrap-break-word text-muted-foreground/70">{detail}</span>
                   </span>
                 </a>
               </li>
