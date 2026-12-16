@@ -1,4 +1,4 @@
-from ..domain.book import BookId, Chapter
+from ..domain.book import BookId, Chapter, ChapterNumber
 from ..domain.errors import BookUnavailable
 from ..ports import BookTexts
 
@@ -7,9 +7,8 @@ class ReadChapter:
     def __init__(self, texts: BookTexts):
         self._texts = texts
 
-    def execute(self, book_id: BookId, number: int) -> Chapter:
-        """Chapters are numbered from 1."""
+    def execute(self, book_id: BookId, chapter_number: ChapterNumber) -> Chapter:
         chapters = self._texts.chapters(book_id)
-        if not 1 <= number <= len(chapters):
-            raise BookUnavailable(f"Book {book_id} has no chapter {number}")
-        return chapters[number - 1]
+        if chapter_number not in chapters:
+            raise BookUnavailable(f"Book {book_id} has no chapter {chapter_number}")
+        return chapters[chapter_number]

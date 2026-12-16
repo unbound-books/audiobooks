@@ -9,6 +9,7 @@ from unbound_audiobooks.core.domain.book import (
     BookId,
     BookSummary,
     Chapter,
+    ChapterNumber,
     SearchResult,
 )
 from unbound_audiobooks.core.domain.download import Download, DownloadState
@@ -59,8 +60,8 @@ class ContentsEntryResponse(BaseModel):
     length: int
 
     @classmethod
-    def from_chapter(cls, number: int, chapter: Chapter) -> Self:
-        return cls(number=number, title=chapter.title, length=chapter.length)
+    def from_chapter(cls, number: ChapterNumber, chapter: Chapter) -> Self:
+        return cls(number=number.value, title=chapter.title, length=chapter.length)
 
 
 class ChapterResponse(BaseModel):
@@ -69,8 +70,8 @@ class ChapterResponse(BaseModel):
     paragraphs: list[str]
 
     @classmethod
-    def from_chapter(cls, number: int, chapter: Chapter) -> Self:
-        return cls(number=number, title=chapter.title, paragraphs=chapter.paragraphs)
+    def from_chapter(cls, number: ChapterNumber, chapter: Chapter) -> Self:
+        return cls(number=number.value, title=chapter.title, paragraphs=chapter.paragraphs)
 
 
 class LibraryBookResponse(BaseModel):

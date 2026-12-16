@@ -4,13 +4,15 @@ from tests.epubs import BOOK
 from tests.in_memory import InMemoryBookTexts
 from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
 from unbound_audiobooks.adapters.downloads.texts import EpubBookTexts
-from unbound_audiobooks.core.domain.book import BookId, Chapter
+from unbound_audiobooks.core.domain.book import BookId, Chapter, Chapters
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 
-CHAPTERS = [
-    Chapter("One", ["It was alive."]),
-    Chapter("Two", ["Roses are red,\nviolets blue.", "The end."]),
-]
+CHAPTERS = Chapters(
+    [
+        Chapter("One", ["It was alive."]),
+        Chapter("Two", ["Roses are red,\nviolets blue.", "The end."]),
+    ]
+)
 
 
 @pytest.fixture(params=["memory", "epub"])

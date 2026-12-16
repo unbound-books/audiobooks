@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from .domain.book import FIRST_PAGE, Book, BookId, Chapter, PageNumber, SearchResult
+from .domain.book import FIRST_PAGE, Book, BookId, Chapters, PageNumber, SearchResult
 from .domain.download import Download
 from .domain.narration import Narration
 from .domain.shelf import ShelfEntry
@@ -64,8 +64,8 @@ class BookCatalog(Protocol):
 class BookTexts(Protocol):
     """What there is to read in the books we keep."""
 
-    def chapters(self, book_id: BookId) -> list[Chapter]:
-        """In reading order. Raises BookUnavailable if we don't have the book."""
+    def chapters(self, book_id: BookId) -> Chapters:
+        """Raises BookUnavailable if we don't have the book."""
         ...
 
 
