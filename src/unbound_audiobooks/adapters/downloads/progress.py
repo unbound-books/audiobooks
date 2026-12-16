@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 
+from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 
@@ -15,7 +16,7 @@ class ProgressWatch:
     def __init__(self, on_close: Callable[["ProgressWatch"], None]):
         self._on_close = on_close
         # only the latest of each download is worth keeping
-        self._news: dict[int, Download] = {}
+        self._news: dict[BookId, Download] = {}
         self._lock = threading.Lock()
 
     def tell(self, download: Download) -> None:
@@ -33,13 +34,13 @@ class ProgressWatch:
 
 class DownloadProgress:
     def __init__(self):
-        self._active: dict[int, Download] = {}
+        self._active: dict[BookId, Download] = {}
         self._watches: set[ProgressWatch] = set()
         # downloads and watchers run on different threads
         self._lock = threading.Lock()
 
     @contextmanager
-    def track(self, book_id: int) -> Iterator[Callable[[int, int | None], None]]:
+    def track(self, book_id: BookId) -> Iterator[Callable[[int, int | None], None]]:
         """Follows a download for as long as the block runs, and tells how it ended.
 
         Gives a function to report the bytes received, and the total when known.

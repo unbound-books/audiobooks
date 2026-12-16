@@ -7,6 +7,7 @@ from tests.in_memory import InMemoryBookDownloads
 from unbound_audiobooks.adapters.downloads.book_downloads import UnboundBooksDownloads
 from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
 from unbound_audiobooks.adapters.downloads.progress import DownloadProgress
+from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 
@@ -21,7 +22,7 @@ class FakeSource:
         self.release.set()
 
     def check(self, book_id):
-        if book_id != 84:
+        if book_id != BookId(84):
             raise BookUnavailable(f"There is no book {book_id}")
 
     def fetch(self, book_id, on_progress):
@@ -48,40 +49,40 @@ def real(source, tmp_path):
 @pytest.fixture(params=["memory", "real"])
 def downloads(request, real):
     if request.param == "memory":
-        return InMemoryBookDownloads({84})
+        return InMemoryBookDownloads({BookId(84)})
     return real
 
 
 def test_downloads_a_book_and_says_so(downloads):
     watch = downloads.watch()
 
-    downloads.download(84)
+    downloads.download(BookId(84))
 
-    assert watch.updates()[-1] == Download(84, DownloadState.DONE)
+    assert watch.updates()[-1] == Download(BookId(84), DownloadState.DONE)
 
 
 def test_an_unknown_book_is_refused_and_reported(downloads):
     watch = downloads.watch()
 
     with pytest.raises(BookUnavailable):
-        downloads.check(1)
+        downloads.check(BookId(1))
     with pytest.raises(BookUnavailable):
-        downloads.download(1)
+        downloads.download(BookId(1))
 
     assert watch.updates()[-1].state == DownloadState.FAILED
 
 
 def test_done_means_the_file_is_kept(real, tmp_path):
-    real.download(84)
+    real.download(BookId(84))
 
     assert (tmp_path / "84.epub").read_bytes() == b"It was alive"
 
 
 def test_a_book_we_keep_is_not_fetched_again_but_still_reported(real, source):
-    real.download(84)
+    real.download(BookId(84))
     watch = real.watch()
 
-    real.download(84)
+    real.download(BookId(84))
 
     assert source.fetched == 1
     assert watch.updates()[-1].state == DownloadState.DONE
@@ -94,7 +95,7 @@ def test_a_failure_to_save_is_reported(source, tmp_path):
     watch = downloads.watch()
 
     with pytest.raises(OSError):
-        downloads.download(84)
+        downloads.download(BookId(84))
 
     assert watch.updates()[-1].state == DownloadState.FAILED
 
@@ -105,9 +106,9 @@ def test_a_second_request_waits_for_the_first_and_shares_its_fate(real, source, 
     source.release.clear()
 
     with ThreadPoolExecutor() as threads:
-        first = threads.submit(real.download, 84)
+        first = threads.submit(real.download, BookId(84))
         assert source.started.wait(5)
-        second = threads.submit(real.download, 84)
+        second = threads.submit(real.download, BookId(84))
         with pytest.raises(TimeoutError):
             second.result(0.1)
         source.release.set()

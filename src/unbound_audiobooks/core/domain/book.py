@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-
 # the genres with a place of their own in the app, in the order they are shown
 FEATURED_GENRES = (
     "Novels",
@@ -13,10 +12,36 @@ FEATURED_GENRES = (
 
 
 @dataclass(frozen=True)
+class BookId:
+    value: int
+
+    def __post_init__(self):
+        if self.value < 1:
+            raise ValueError(f"A book id must be 1 or more, got {self.value}")
+
+    def __str__(self) -> str:
+        return str(self.value)
+
+
+@dataclass(frozen=True)
+class PageNumber:
+    """Pages are numbered from 1."""
+
+    value: int
+
+    def __post_init__(self):
+        if self.value < 1:
+            raise ValueError(f"A page number must be 1 or more, got {self.value}")
+
+
+FIRST_PAGE = PageNumber(1)
+
+
+@dataclass(frozen=True)
 class BookSummary:
     """What tells a book apart in a list."""
 
-    id: int
+    id: BookId
     title: str
     authors: list[str]
     downloads: int

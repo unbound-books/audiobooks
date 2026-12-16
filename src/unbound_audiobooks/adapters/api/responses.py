@@ -5,7 +5,12 @@ from typing import Self
 
 from pydantic import BaseModel
 
-from unbound_audiobooks.core.domain.book import BookSummary, Chapter, SearchResult
+from unbound_audiobooks.core.domain.book import (
+    BookId,
+    BookSummary,
+    Chapter,
+    SearchResult,
+)
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.shelf import ShelfEntry, Status
 
@@ -19,7 +24,7 @@ class BookSummaryResponse(BaseModel):
 
     @classmethod
     def from_book(cls, book: BookSummary) -> Self:
-        return cls(**asdict(book))
+        return cls(**{**asdict(book), "id": book.id.value})
 
 
 class BookResponse(BookSummaryResponse):
@@ -72,8 +77,8 @@ class LibraryBookResponse(BaseModel):
     book_id: int
 
     @classmethod
-    def from_id(cls, book_id: int) -> Self:
-        return cls(book_id=book_id)
+    def from_id(cls, book_id: BookId) -> Self:
+        return cls(book_id=book_id.value)
 
 
 class ShelfEntryResponse(BaseModel):
@@ -83,7 +88,11 @@ class ShelfEntryResponse(BaseModel):
 
     @classmethod
     def from_entry(cls, entry: ShelfEntry) -> Self:
-        return cls(**asdict(entry))
+        return cls(
+            book_id=entry.book_id.value,
+            status=entry.status,
+            progress=entry.progress.value,
+        )
 
 
 class DownloadEvent(BaseModel):
@@ -95,4 +104,4 @@ class DownloadEvent(BaseModel):
 
     @classmethod
     def from_download(cls, download: Download) -> Self:
-        return cls(**asdict(download))
+        return cls(**{**asdict(download), "book_id": download.book_id.value})

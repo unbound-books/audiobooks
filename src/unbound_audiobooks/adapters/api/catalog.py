@@ -1,20 +1,20 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query
+from fastapi import APIRouter, Query
 
+from unbound_audiobooks.adapters.api.params import BookIdParam
 from unbound_audiobooks.adapters.api.responses import (
     BookResponse,
     BookSummaryResponse,
     GenreResponse,
     SearchResponse,
 )
+from unbound_audiobooks.core.domain.book import PageNumber
 from unbound_audiobooks.core.use_cases.search_books import SearchBooks
 from unbound_audiobooks.core.use_cases.view_book import ViewBook
 from unbound_audiobooks.core.use_cases.view_genres import ViewGenres
 from unbound_audiobooks.core.use_cases.view_popular import ViewPopular
 from unbound_audiobooks.core.use_cases.view_similar import ViewSimilar
-
-BookId = Annotated[int, Path(ge=1, lt=2**63)]
 
 
 def catalog_router(
@@ -33,16 +33,16 @@ def catalog_router(
         genre: str | None = None,
         page: Annotated[int, Query(ge=1)] = 1,
     ) -> SearchResponse:
-        result = search_books.execute(q, genre, page)
+        result = search_books.execute(q, genre, PageNumber(page))
         return SearchResponse.from_result(result)
 
     @router.get("/books/{book_id}")
-    def book(book_id: BookId) -> BookResponse:
+    def book(book_id: BookIdParam) -> BookResponse:
         found = view_book.execute(book_id)
         return BookResponse.from_book(found)
 
     @router.get("/books/{book_id}/similar")
-    def similar(book_id: BookId) -> list[GenreResponse]:
+    def similar(book_id: BookIdParam) -> list[GenreResponse]:
         similar_books = view_similar.execute(book_id)
         return [GenreResponse.from_books(*row) for row in similar_books.items()]
 

@@ -1,9 +1,10 @@
+from unbound_audiobooks.core.domain.book import Book, BookId, BookSummary
+
 """Sample books, as the core sees them."""
 
-from unbound_audiobooks.core.domain.book import Book, BookSummary
 
 EMMA = Book(
-    158,
+    BookId(158),
     "Emma",
     ["Austen, Jane"],
     300,
@@ -12,7 +13,7 @@ EMMA = Book(
     subjects=["Love stories"],
 )
 DRACULA = Book(
-    345,
+    BookId(345),
     "Dracula",
     ["Stoker, Bram"],
     500,
@@ -21,7 +22,7 @@ DRACULA = Book(
     subjects=["Vampires -- Fiction"],
 )
 PERSUASION = Book(
-    105,
+    BookId(105),
     "Persuasion",
     ["Austen, Jane"],
     200,
@@ -29,7 +30,7 @@ PERSUASION = Book(
     synopsis="",
     subjects=[],
 )
-COOKERY = Book(10, "Cookery", [], 100, [], synopsis="", subjects=[])
+COOKERY = Book(BookId(10), "Cookery", [], 100, [], synopsis="", subjects=[])
 SAMPLE = (EMMA, DRACULA, PERSUASION, COOKERY)
 
 

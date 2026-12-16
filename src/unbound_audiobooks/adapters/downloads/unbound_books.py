@@ -2,9 +2,9 @@
 
 from collections.abc import Callable
 
+from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 from unbound_audiobooks.lib.http_client import HttpClient, HttpError
-
 
 # illustrated books are large and the mirror can be slow
 BOOK_TIMEOUT = 30 * 60
@@ -15,7 +15,7 @@ class UnboundBooksSource:
         self._http = http
         self._catalog_url = catalog_url.rstrip("/")
 
-    def check(self, book_id: int) -> None:
+    def check(self, book_id: BookId) -> None:
         try:
             self._find_link(book_id)
         except HttpError as error:
@@ -23,7 +23,7 @@ class UnboundBooksSource:
 
     def fetch(
         self,
-        book_id: int,
+        book_id: BookId,
         on_progress: Callable[[int, int | None], None] = lambda received, total: None,
     ) -> bytes:
         try:
@@ -39,7 +39,7 @@ class UnboundBooksSource:
         _check(content)
         return content
 
-    def _find_link(self, book_id: int) -> str:
+    def _find_link(self, book_id: BookId) -> str:
         book = self._http.get_json(f"{self._catalog_url}/books/{book_id}")
         if book is None:
             raise BookUnavailable(f"There is no book {book_id}")

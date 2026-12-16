@@ -1,4 +1,5 @@
-from unbound_audiobooks.core.domain.shelf import ShelfEntry, Status
+from unbound_audiobooks.core.domain.book import BookId
+from unbound_audiobooks.core.domain.shelf import Progress, ShelfEntry, Status
 from unbound_audiobooks.lib.sqlite_client import SqliteClient
 
 SCHEMA = """
@@ -19,8 +20,8 @@ class SqliteReadingShelves:
         self._client = client
         client.execute(SCHEMA)
 
-    def find(self, book_id: int) -> ShelfEntry | None:
-        rows = self._client.query(f"{SELECT} WHERE book_id = ?", (book_id,))
+    def find(self, book_id: BookId) -> ShelfEntry | None:
+        rows = self._client.query(f"{SELECT} WHERE book_id = ?", (book_id.value,))
         return _to_entry(rows[0]) if rows else None
 
     def put(self, entry: ShelfEntry) -> None:
@@ -29,11 +30,11 @@ class SqliteReadingShelves:
             INSERT OR REPLACE INTO shelves (book_id, status, progress, touched)
             VALUES (?, ?, ?, (SELECT COALESCE(MAX(touched), 0) + 1 FROM shelves))
             """,
-            (entry.book_id, entry.status, entry.progress),
+            (entry.book_id.value, entry.status, entry.progress.value),
         )
 
-    def remove(self, book_id: int) -> None:
-        self._client.execute("DELETE FROM shelves WHERE book_id = ?", (book_id,))
+    def remove(self, book_id: BookId) -> None:
+        self._client.execute("DELETE FROM shelves WHERE book_id = ?", (book_id.value,))
 
     def entries(self) -> list[ShelfEntry]:
         rows = self._client.query(f"{SELECT} ORDER BY touched DESC")
@@ -42,4 +43,4 @@ class SqliteReadingShelves:
 
 def _to_entry(row) -> ShelfEntry:
     book_id, status, progress = row
-    return ShelfEntry(book_id, Status(status), progress)
+    return ShelfEntry(BookId(book_id), Status(status), Progress(progress))

@@ -3,23 +3,36 @@
 from typing import Any
 from urllib.parse import urlencode
 
-from unbound_audiobooks.core.domain.book import Book, BookSummary, SearchResult
+from unbound_audiobooks.core.domain.book import (
+    FIRST_PAGE,
+    Book,
+    BookId,
+    BookSummary,
+    PageNumber,
+    SearchResult,
+)
 from unbound_audiobooks.core.domain.errors import CatalogUnavailable
 from unbound_audiobooks.lib.http_client import HttpClient, HttpError
+
 
 class UnboundBooksCatalog:
     def __init__(self, http: HttpClient, catalog_url: str):
         self._http = http
         self._catalog_url = catalog_url.rstrip("/")
 
-    def find(self, book_id: int) -> Book | None:
+    def find(self, book_id: BookId) -> Book | None:
         book = self._get(f"/books/{book_id}")
         return None if book is None else _to_book(book)
 
     def search(
-        self, text: str = "", genre: str | None = None, page: int = 1, *, size: int
+        self,
+        text: str = "",
+        genre: str | None = None,
+        page: PageNumber = FIRST_PAGE,
+        *,
+        size: int,
     ) -> SearchResult:
-        parameters: dict[str, str | int] = {"page": page, "page_size": size}
+        parameters: dict[str, str | int] = {"page": page.value, "page_size": size}
         if text.strip():
             parameters["q"] = text.strip()
         if genre:
@@ -39,7 +52,7 @@ class UnboundBooksCatalog:
 
 def _summary(book: dict) -> dict:
     return {
-        "id": book["id"],
+        "id": BookId(book["id"]),
         "title": book["title"],
         "authors": [author["name"] for author in book["authors"]],
         "downloads": book["downloads"],

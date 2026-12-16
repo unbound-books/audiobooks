@@ -1,12 +1,12 @@
 import pytest
 
-from unbound_audiobooks.core.domain.book import FEATURED_GENRES
+from tests.catalog_books import COOKERY, EMMA, PERSUASION, SAMPLE, summary
+from tests.in_memory import InMemoryBookCatalog
+from unbound_audiobooks.core.domain.book import FEATURED_GENRES, BookId
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 from unbound_audiobooks.core.use_cases.view_genres import ViewGenres
 from unbound_audiobooks.core.use_cases.view_popular import ViewPopular
 from unbound_audiobooks.core.use_cases.view_similar import ViewSimilar
-from tests.catalog_books import COOKERY, EMMA, PERSUASION, SAMPLE, summary
-from tests.in_memory import InMemoryBookCatalog
 
 
 @pytest.fixture
@@ -15,7 +15,12 @@ def catalog():
 
 
 def test_the_popular_books_are_the_most_downloaded(catalog):
-    assert [book.id for book in ViewPopular(catalog).execute()] == [345, 158, 105, 10]
+    assert [book.id.value for book in ViewPopular(catalog).execute()] == [
+        345,
+        158,
+        105,
+        10,
+    ]
 
 
 def test_shows_the_featured_genres_in_order(catalog):
@@ -38,4 +43,4 @@ def test_a_book_without_a_genre_has_nothing_similar(catalog):
 
 def test_there_is_nothing_similar_to_an_unknown_book(catalog):
     with pytest.raises(BookUnavailable):
-        ViewSimilar(catalog).execute(999)
+        ViewSimilar(catalog).execute(BookId(999))

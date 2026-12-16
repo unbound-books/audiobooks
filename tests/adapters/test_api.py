@@ -11,16 +11,17 @@ from unbound_audiobooks.adapters.api.downloads import (
     downloads_router,
 )
 from unbound_audiobooks.adapters.api.library import library_router
+from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.download import Download, DownloadState
-from unbound_audiobooks.core.use_cases.download_book import DownloadBook
-from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
+from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.view_library import ViewLibrary
+from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 
 
 @pytest.fixture
 def downloads():
-    return InMemoryBookDownloads({84})
+    return InMemoryBookDownloads({BookId(84)})
 
 
 @pytest.fixture
@@ -50,7 +51,7 @@ def test_accepts_a_download_and_then_does_it(client, library, downloads):
     response = client.post("/books/84/download")
 
     assert response.status_code == 202
-    assert library.has(84)
+    assert library.has(BookId(84))
     assert watch.updates()[-1].state == DownloadState.DONE
 
 
@@ -78,7 +79,7 @@ def test_the_stream_sends_what_happens(downloads):
         events = download_events(WatchDownloads(downloads), interval=0)
         reading = asyncio.ensure_future(anext(events))
         await asyncio.sleep(0)
-        downloads.report(Download(11, received=5, total=10))
+        downloads.report(Download(BookId(11), received=5, total=10))
         event = await reading
         await events.aclose()
         return event

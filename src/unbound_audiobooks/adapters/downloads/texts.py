@@ -1,6 +1,6 @@
 """The text of the books we keep."""
 
-from unbound_audiobooks.core.domain.book import Chapter
+from unbound_audiobooks.core.domain.book import BookId, Chapter
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 from unbound_audiobooks.lib.epub import Section, read_sections
 
@@ -14,7 +14,7 @@ class EpubBookTexts:
     def __init__(self, files: FolderBookFiles):
         self._files = files
 
-    def chapters(self, book_id: int) -> list[Chapter]:
+    def chapters(self, book_id: BookId) -> list[Chapter]:
         content = self._files.load(book_id)
         if content is None:
             raise BookUnavailable(f"Book {book_id} isn't downloaded")

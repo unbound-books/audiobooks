@@ -2,22 +2,23 @@ import asyncio
 import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import suppress
-from typing import Annotated
 
-from fastapi import APIRouter, FastAPI, Path, Request, Response
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
 
+from unbound_audiobooks.adapters.api.params import BookIdParam
 from unbound_audiobooks.adapters.api.responses import DownloadEvent
+from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.errors import (
     BookUnavailable,
     CatalogUnavailable,
     DownloadFailed,
     NarrationFailed,
 )
+from unbound_audiobooks.core.use_cases.check_book import CheckBook
 from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
-from unbound_audiobooks.core.use_cases.check_book import CheckBook
 
 # how often the stream looks for news, in seconds
 INTERVAL = 0.2
@@ -36,13 +37,13 @@ def downloads_router(
 ) -> APIRouter:
     router = APIRouter(tags=["downloads"])
 
-    def run(book_id: int) -> None:
+    def run(book_id: BookId) -> None:
         # the stream already tells how these went
         with suppress(BookUnavailable, DownloadFailed):
             download_book.execute(book_id)
 
     @router.post("/books/{book_id}/download", status_code=202, response_class=Response)
-    def download(book_id: Annotated[int, Path(ge=1, lt=2**63)]) -> None:
+    def download(book_id: BookIdParam) -> None:
         check_book.execute(book_id)
         start(lambda: run(book_id))
 

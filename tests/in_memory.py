@@ -1,7 +1,12 @@
 import io
 import wave
 
-from unbound_audiobooks.core.domain.book import BookSummary, SearchResult
+from unbound_audiobooks.core.domain.book import (
+    FIRST_PAGE,
+    BookId,
+    BookSummary,
+    SearchResult,
+)
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 from unbound_audiobooks.core.domain.narration import Narration
@@ -21,9 +26,9 @@ class InMemoryDownloadWatch:
 
 
 class InMemoryBookDownloads:
-    def __init__(self, available: set[int] | None = None):
+    def __init__(self, available: set[BookId] | None = None):
         self.available = available or set()
-        self.kept: set[int] = set()
+        self.kept: set[BookId] = set()
         self._watches: list[InMemoryDownloadWatch] = []
 
     def check(self, book_id):
@@ -61,7 +66,7 @@ class InMemoryBookTexts:
 
 class InMemoryUserLibrary:
     def __init__(self):
-        self._books: set[int] = set()
+        self._books: set[BookId] = set()
 
     def add(self, book_id):
         self._books.add(book_id)
@@ -99,17 +104,19 @@ class InMemoryBookCatalog:
     def find(self, book_id):
         return self._books.get(book_id)
 
-    def search(self, text="", genre=None, page=1, *, size):
+    def search(self, text="", genre=None, page=FIRST_PAGE, *, size):
         words = text.lower().split()
         found = [
-            BookSummary(
-                book.id, book.title, book.authors, book.downloads, book.genres
-            )
+            BookSummary(book.id, book.title, book.authors, book.downloads, book.genres)
             for book in sorted(self._books.values(), key=lambda b: -b.downloads)
             if (genre is None or genre in book.genres)
-            and all(word in " ".join([book.title, *book.authors]).lower() for word in words)
+            and all(
+                word in " ".join([book.title, *book.authors]).lower() for word in words
+            )
         ]
-        return SearchResult(found[(page - 1) * size : page * size], len(found))
+        return SearchResult(
+            found[(page.value - 1) * size : page.value * size], len(found)
+        )
 
 
 class InMemoryNarrator:
