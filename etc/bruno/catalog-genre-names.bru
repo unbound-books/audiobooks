@@ -1,0 +1,15 @@
+meta {
+  name: catalog-genre-names
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/api/catalog/genre-names
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

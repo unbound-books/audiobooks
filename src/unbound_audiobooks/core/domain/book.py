@@ -10,6 +10,16 @@ FEATURED_GENRES = (
     "Philosophy & Ethics",
 )
 
+# every genre offered for browsing, in the order they are shown
+GENRES = FEATURED_GENRES + (
+    "Biographies",
+    "Historical Novels",
+    "Humour",
+    "Short Stories",
+    "Poetry",
+    "Mythology, Legends & Folklore",
+)
+
 
 @dataclass(frozen=True)
 class BookId:

@@ -10,6 +10,7 @@ from unbound_audiobooks.adapters.api.responses import (
     SearchResponse,
 )
 from unbound_audiobooks.core.domain.book import PageNumber
+from unbound_audiobooks.core.use_cases.list_genres import ListGenres
 from unbound_audiobooks.core.use_cases.search_books import SearchBooks
 from unbound_audiobooks.core.use_cases.view_book import ViewBook
 from unbound_audiobooks.core.use_cases.view_genres import ViewGenres
@@ -23,6 +24,7 @@ def catalog_router(
     view_popular: ViewPopular,
     view_genres: ViewGenres,
     view_similar: ViewSimilar,
+    list_genres: ListGenres,
 ) -> APIRouter:
     router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -50,6 +52,10 @@ def catalog_router(
     def popular() -> list[BookSummaryResponse]:
         books = view_popular.execute()
         return [BookSummaryResponse.from_book(book) for book in books]
+
+    @router.get("/genre-names")
+    def genre_names() -> list[str]:
+        return list_genres.execute()
 
     @router.get("/genres")
     def genres() -> list[GenreResponse]:

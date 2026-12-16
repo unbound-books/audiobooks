@@ -38,6 +38,7 @@ from unbound_audiobooks.core.use_cases.want_book import WantBook
 from unbound_audiobooks.core.use_cases.remove_from_shelves import RemoveFromShelves
 from unbound_audiobooks.core.use_cases.save_progress import SaveProgress
 from unbound_audiobooks.core.use_cases.view_shelves import ViewShelves
+from unbound_audiobooks.core.use_cases.list_genres import ListGenres
 from unbound_audiobooks.core.use_cases.search_books import SearchBooks
 from unbound_audiobooks.core.use_cases.view_book import ViewBook
 from unbound_audiobooks.core.use_cases.view_genres import ViewGenres
@@ -101,6 +102,7 @@ def create_app(
             ViewPopular(catalog),
             ViewGenres(catalog),
             ViewSimilar(catalog),
+            ListGenres(),
         )
     )
     app.include_router(api)

@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from unbound_audiobooks.adapters.api.catalog import catalog_router
 from unbound_audiobooks.adapters.api.downloads import add_error_handlers
+from unbound_audiobooks.core.use_cases.list_genres import ListGenres
 from unbound_audiobooks.core.use_cases.search_books import SearchBooks
 from unbound_audiobooks.core.use_cases.view_book import ViewBook
 from unbound_audiobooks.core.use_cases.view_genres import ViewGenres
@@ -24,6 +25,7 @@ def client():
             ViewPopular(catalog),
             ViewGenres(catalog),
             ViewSimilar(catalog),
+            ListGenres(),
         )
     )
     add_error_handlers(app)
@@ -54,6 +56,13 @@ def test_lists_popular_genres_and_similar(client):
     assert client.get("/catalog/genres").json()[0]["genre"] == "Novels"
     similar = client.get("/catalog/books/158/similar").json()
     assert [row["genre"] for row in similar] == ["Novels", "Romance"]
+
+
+def test_lists_every_genre_the_featured_ones_first(client):
+    names = client.get("/catalog/genre-names").json()
+
+    assert len(names) == 12
+    assert names[:6] == [row["genre"] for row in client.get("/catalog/genres").json()]
 
 
 def test_refuses_what_it_does_not_know(client):

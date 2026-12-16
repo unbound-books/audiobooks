@@ -113,10 +113,11 @@ export function rankedViews(books: BookSummary[], downloads: Downloads) {
   }));
 }
 
-export function genreTiles(shelves: Shelf[]) {
-  return shelves.map((shelf) => ({
-    name: shelf.genre,
-    href: links.search("", shelf.genre),
-    background: coverBackground(shelf.books[0]?.id ?? 0),
+/** A genre with a shelf takes its colours from the shelf's first book. */
+export function genreTiles(genres: string[], shelves: Shelf[]) {
+  return genres.map((genre, index) => ({
+    name: genre,
+    href: links.search("", genre),
+    background: coverBackground(shelves.find((shelf) => shelf.genre === genre)?.books[0]?.id ?? index),
   }));
 }

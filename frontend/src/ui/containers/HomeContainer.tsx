@@ -8,13 +8,14 @@ import { useLoad } from "../hooks/useLoad";
 import { Home } from "../pages/Home";
 
 type Props = {
+  genres: string[];
   shelves: Shelf[];
   library: Library;
   downloads: Downloads;
   onDownload: (bookId: number) => void;
 };
 
-export function HomeContainer({ shelves, library, downloads, onDownload }: Props) {
+export function HomeContainer({ genres, shelves, library, downloads, onDownload }: Props) {
   const ids = library.entries.map((entry) => entry.bookId);
   const mine = useLoad(ids.join(), () => getBooks(ids));
   const popular = useLoad("popular", loadPopular);
@@ -32,7 +33,7 @@ export function HomeContainer({ shelves, library, downloads, onDownload }: Props
       continuing={continueViews(library, mine, downloads)}
       shelves={shelfViews(shelves, downloads)}
       ranked={rankedViews(popular, downloads)}
-      tiles={genreTiles(shelves)}
+      tiles={genreTiles(genres, shelves)}
     />
   );
 }

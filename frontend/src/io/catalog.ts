@@ -12,6 +12,10 @@ export async function loadShelves(): Promise<Shelf[]> {
   return (await get<Shelf[]>("genres")) ?? [];
 }
 
+export async function loadGenres(): Promise<string[]> {
+  return (await get<string[]>("genre-names")) ?? [];
+}
+
 export async function loadPopular(): Promise<BookSummary[]> {
   return (await get<BookSummary[]>("popular")) ?? [];
 }

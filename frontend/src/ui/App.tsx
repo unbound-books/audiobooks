@@ -1,5 +1,5 @@
 import { links } from "@/core/route";
-import { loadShelves } from "@/io/catalog";
+import { loadGenres, loadShelves } from "@/io/catalog";
 import { goTo } from "@/io/location";
 import { useDownloads } from "./hooks/useDownloads";
 import { useLibrary } from "./hooks/useLibrary";
@@ -18,6 +18,7 @@ export function App() {
   const [library, actions] = useLibrary();
   const [downloads, download] = useDownloads();
   const shelves = useLoad("shelves", loadShelves) ?? [];
+  const genreNames = useLoad("genres", loadGenres) ?? [];
   const page = `${route.page}/${"id" in route ? route.id : ""}`;
 
   useScrollToTop(page);
@@ -33,7 +34,7 @@ export function App() {
     { label: "Discover", icon: "discover" as const, href: links.search(), active: route.page === "search" && !route.genre },
     { label: "My library", icon: "library" as const, href: links.library, active: route.page === "library" },
   ];
-  const genres = shelves.map(({ genre }) => ({
+  const genres = genreNames.map((genre) => ({
     label: genre,
     href: links.search("", genre),
     active: route.page === "search" && route.genre === genre,
@@ -46,8 +47,8 @@ export function App() {
 
   return (
     <Shell nav={nav} genres={genres} query={route.page === "search" ? route.query : ""} onSearch={search}>
-      {route.page === "home" && <HomeContainer shelves={shelves} library={library} downloads={downloads} onDownload={download} />}
-      {route.page === "search" && <SearchContainer {...route} shelves={shelves} downloads={downloads} />}
+      {route.page === "home" && <HomeContainer genres={genreNames} shelves={shelves} library={library} downloads={downloads} onDownload={download} />}
+      {route.page === "search" && <SearchContainer {...route} genres={genreNames} downloads={downloads} />}
       {route.page === "library" && <LibraryContainer library={library} downloads={downloads} />}
       {route.page === "book" && (
         <BookContainer
