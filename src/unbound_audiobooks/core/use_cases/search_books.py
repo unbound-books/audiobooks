@@ -11,4 +11,4 @@ class SearchBooks:
     def execute(
         self, text: str, genre: str | None = None, page: int = 1
     ) -> SearchResult:
-        return self._catalog.search(text, genre, page, PAGE_SIZE)
+        return self._catalog.search(text, genre, page, size=PAGE_SIZE)

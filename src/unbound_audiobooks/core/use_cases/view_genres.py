@@ -10,6 +10,6 @@ class ViewGenres:
 
     def execute(self) -> dict[str, list[BookSummary]]:
         return {
-            genre: self._catalog.search("", genre, 1, SHOWN).books
+            genre: self._catalog.search(genre=genre, size=SHOWN).books
             for genre in FEATURED_GENRES
         }

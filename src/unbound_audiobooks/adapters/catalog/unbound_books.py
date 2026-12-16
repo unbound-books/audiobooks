@@ -17,7 +17,7 @@ class UnboundBooksCatalog:
         return None if book is None else _to_book(book)
 
     def search(
-        self, text: str, genre: str | None, page: int, size: int
+        self, text: str = "", genre: str | None = None, page: int = 1, *, size: int
     ) -> SearchResult:
         parameters: dict[str, str | int] = {"page": page, "page_size": size}
         if text.strip():

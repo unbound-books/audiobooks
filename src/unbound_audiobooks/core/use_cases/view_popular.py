@@ -9,4 +9,4 @@ class ViewPopular:
         self._catalog = catalog
 
     def execute(self) -> list[BookSummary]:
-        return self._catalog.search("", None, 1, SHOWN).books
+        return self._catalog.search(size=SHOWN).books

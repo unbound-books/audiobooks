@@ -99,7 +99,7 @@ class InMemoryBookCatalog:
     def find(self, book_id):
         return self._books.get(book_id)
 
-    def search(self, text, genre, page, size):
+    def search(self, text="", genre=None, page=1, *, size):
         words = text.lower().split()
         found = [
             BookSummary(

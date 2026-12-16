@@ -20,5 +20,5 @@ class ViewSimilar:
 
     def _others(self, genre: str, book_id: int) -> list[BookSummary]:
         # one extra, as the book itself may be among them
-        found = self._catalog.search("", genre, 1, SHOWN + 1).books
+        found = self._catalog.search(genre=genre, size=SHOWN + 1).books
         return [other for other in found if other.id != book_id][:SHOWN]

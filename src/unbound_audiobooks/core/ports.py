@@ -46,7 +46,7 @@ class BookCatalog(Protocol):
         ...
 
     def search(
-        self, text: str, genre: str | None, page: int, size: int
+        self, text: str = "", genre: str | None = None, page: int = 1, *, size: int
     ) -> SearchResult:
         """The best matches first, `size` to a page. Without any text every book
         matches, and the most downloaded come first.

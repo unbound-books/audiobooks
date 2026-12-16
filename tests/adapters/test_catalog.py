@@ -66,25 +66,25 @@ def test_an_unknown_id_gives_nothing(catalog):
 
 
 def test_searches(catalog):
-    result = catalog.search("austen", None, 1, 10)
+    result = catalog.search("austen", size=10)
 
     assert result.books == [summary(EMMA), summary(PERSUASION)]
 
 
 def test_gives_the_most_downloaded_without_text(catalog):
-    result = catalog.search("  ", None, 1, 2)
+    result = catalog.search("  ", size=2)
 
     assert (result.books, result.total) == ([summary(DRACULA), summary(EMMA)], 4)
 
 
 def test_keeps_to_a_genre(catalog):
-    result = catalog.search("", "Romance", 1, 10)
+    result = catalog.search(genre="Romance", size=10)
 
     assert result.books == [summary(EMMA), summary(PERSUASION)]
 
 
 def test_gives_one_page_at_a_time(catalog):
-    result = catalog.search("", None, 2, 3)
+    result = catalog.search(page=2, size=3)
 
     assert (result.books, result.total) == ([summary(COOKERY)], 4)
 
@@ -94,4 +94,4 @@ def test_says_when_the_catalog_cannot_be_asked(status):
     catalog = unbound_books(lambda request: httpx.Response(status))
 
     with pytest.raises(CatalogUnavailable):
-        catalog.search("", None, 1, 10)
+        catalog.search(size=10)
