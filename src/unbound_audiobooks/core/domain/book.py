@@ -1,6 +1,8 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from .picture import PictureNumber
+
 # the genres with a place of their own in the app, in the order they are shown
 FEATURED_GENRES = (
     "Novels",
@@ -87,14 +89,38 @@ class SearchResult:
 
 
 @dataclass(frozen=True)
+class Paragraph:
+    text: str
+
+    @property
+    def length(self) -> int:
+        return len(self.text)
+
+
+@dataclass(frozen=True)
+class Picture:
+    """Where a picture of the book is shown, between paragraphs."""
+
+    number: PictureNumber
+
+    @property
+    def length(self) -> int:
+        """Pictures have no characters."""
+        return 0
+
+
+Block = Paragraph | Picture
+
+
+@dataclass(frozen=True)
 class Chapter:
     title: str
-    paragraphs: list[str]
+    blocks: list[Block]
 
     @property
     def length(self) -> int:
         """In characters, which tells how much of the book it is."""
-        return sum(len(paragraph) for paragraph in self.paragraphs)
+        return sum(block.length for block in self.blocks)
 
 
 @dataclass(frozen=True)

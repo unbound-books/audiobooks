@@ -1,6 +1,8 @@
+import type { Block } from "../core/book";
+
 export type Contents = { number: number; title: string; length: number }[];
 
-export type Chapter = { number: number; title: string; paragraphs: string[] };
+export type Chapter = { number: number; title: string; blocks: Block[] };
 
 async function get(path: string): Promise<Response> {
   const response = await fetch(`/api/books/${path}`);

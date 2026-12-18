@@ -1,4 +1,10 @@
+import type { Block } from "../core/book";
+
 export type Sentence = { index: number; text: string };
+
+export type ReaderBlock =
+  | { kind: "paragraph"; sentences: Sentence[] }
+  | { kind: "picture"; link: string };
 
 /** Splits paragraphs into sentences, numbered across the whole text. */
 export function toSentences(paragraphs: string[]): Sentence[][] {
@@ -17,6 +23,23 @@ export function toSentences(paragraphs: string[]): Sentence[][] {
     }
     return parts.map((text) => ({ index: index++, text }));
   });
+}
+
+/** The blocks of a chapter, with its sentences numbered across the whole text. */
+export function toReaderBlocks(blocks: Block[]): ReaderBlock[] {
+  const texts = blocks.flatMap((block) => (block.type === "paragraph" ? [block.text] : []));
+  const paragraphs = toSentences(texts);
+  let next = 0;
+
+  return blocks.map((block) =>
+    block.type === "picture"
+      ? { kind: "picture", link: block.link }
+      : { kind: "paragraph", sentences: paragraphs[next++] },
+  );
+}
+
+export function sentencesIn(blocks: ReaderBlock[]): Sentence[] {
+  return blocks.flatMap((block) => (block.kind === "paragraph" ? block.sentences : []));
 }
 
 export function chapterViews(

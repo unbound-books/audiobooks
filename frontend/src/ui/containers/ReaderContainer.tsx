@@ -6,7 +6,7 @@ import { links } from "@/core/route";
 import { getBooks } from "@/io/catalog";
 import { loadChapter, loadContents, type Chapter, type Contents } from "@/io/reading";
 import { shortTitle } from "@/presentation/books";
-import { chapterViews, placeLabel, toSentences } from "@/presentation/reader";
+import { chapterViews, placeLabel, sentencesIn, toReaderBlocks } from "@/presentation/reader";
 import type { LibraryActions } from "../hooks/useLibrary";
 import { useLoad } from "../hooks/useLoad";
 import { useNarration } from "../hooks/useNarration";
@@ -94,8 +94,8 @@ type ChapterProps = {
 };
 
 function ReadingChapter({ chapter, contents, start, onOpen, onRead, ...view }: ChapterProps) {
-  const paragraphs = toSentences(chapter.paragraphs);
-  const sentences = paragraphs.flat();
+  const blocks = toReaderBlocks(chapter.blocks);
+  const sentences = sentencesIn(blocks);
   const lengths = sentences.map((sentence) => sentence.text.length);
   const [player, setPlayer] = useState<Player>(() =>
     initPlayer({
@@ -148,7 +148,7 @@ function ReadingChapter({ chapter, contents, start, onOpen, onRead, ...view }: C
       {...view}
       heading={chapter.title}
       chapters={chapterViews(contents, chapter.number, choose)}
-      paragraphs={paragraphs}
+      blocks={blocks}
       onPreviousChapter={previous && (() => onOpen(previous.number, player.playing, true))}
       onNextChapter={next && (() => onOpen(next.number, player.playing))}
       place={placeLabel(position)}

@@ -34,6 +34,7 @@ The core has a domain, use cases and ports. Everything technical is an adapter.
 - Use cases and adapters read as what happens. Push threads, locks, loops and error bookkeeping down into small objects.
 - Wrap a technical library behind a small object of our own, such as `SqliteClient` or `HttpClient`.
 - Name the result of a step (`download_link = ...`) instead of nesting one call inside another.
+- Comments are rare and say why, never what. If code needs a comment to be understood, make the code clearer instead. A comment never refers to the task, the conversation or what comes later, so no "for now" or "until".
 - Trust our own services. Don't add defensive checks against them.
 
 ## Naming

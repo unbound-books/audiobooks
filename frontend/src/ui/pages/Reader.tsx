@@ -2,7 +2,7 @@ import { AArrowDown, AArrowUp, ArrowLeft, ChevronLeft, ChevronRight, List, Pause
 import { cn } from "cn";
 import { useRef } from "react";
 import { sentenceOn } from "@/core/pages";
-import { pagesLeftLabel } from "@/presentation/reader";
+import { pagesLeftLabel, type ReaderBlock } from "@/presentation/reader";
 import { Button } from "@/ui/shadcn/button";
 import {
   DropdownMenu,
@@ -19,7 +19,7 @@ type Props = {
   backHref: string;
   heading: string;
   chapters: { key: number; label: string; active: boolean; onSelect: () => void }[];
-  paragraphs: { index: number; text: string }[][];
+  blocks: ReaderBlock[];
   onPreviousChapter?: () => void;
   onNextChapter?: () => void;
   place: string;
@@ -131,9 +131,18 @@ export function Reader(props: Props) {
             <h1 className="mb-[1.1em] break-inside-avoid text-center text-[1.65em] leading-tight font-medium tracking-tight text-balance text-foreground">
               {props.heading}
             </h1>
-            {props.paragraphs.map((sentences) => (
-              <p key={sentences[0]?.index} className="mb-[1.3em] whitespace-pre-line">
-                {sentences.map(({ index, text }) => (
+            {props.blocks.map((block) =>
+              block.kind === "picture" ? (
+                <img
+                  key={block.link}
+                  src={block.link}
+                  alt=""
+                  data-picture
+                  className="mb-[1.3em] block max-h-full w-full break-inside-avoid object-contain"
+                />
+              ) : (
+              <p key={block.sentences[0]?.index} className="mb-[1.3em] whitespace-pre-line">
+                {block.sentences.map(({ index, text }) => (
                   <span
                     key={index}
                     data-sentence
@@ -147,7 +156,8 @@ export function Reader(props: Props) {
                   </span>
                 ))}
               </p>
-            ))}
+              ),
+            )}
           </article>
         </div>
         <Button

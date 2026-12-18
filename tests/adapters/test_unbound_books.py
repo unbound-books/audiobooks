@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from unbound_audiobooks.adapters.downloads.unbound_books import UnboundBooksSource
+from unbound_audiobooks.adapters.books.unbound_books import UnboundBooksSource
 from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed
 from unbound_audiobooks.lib.http_client import HttpClient

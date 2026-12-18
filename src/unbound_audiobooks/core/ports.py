@@ -3,6 +3,7 @@ from typing import Protocol
 from .domain.book import FIRST_PAGE, Book, BookId, Chapters, PageNumber, SearchResult
 from .domain.download import Download
 from .domain.narration import Narration
+from .domain.picture import Image, PictureNumber
 from .domain.shelf import ShelfEntry
 
 
@@ -66,6 +67,14 @@ class BookTexts(Protocol):
 
     def chapters(self, book_id: BookId) -> Chapters:
         """Raises BookUnavailable if we don't have the book."""
+        ...
+
+
+class BookPictures(Protocol):
+    """The pictures in the books we keep."""
+
+    def picture(self, book_id: BookId, number: PictureNumber) -> Image:
+        """Raises BookUnavailable if we don't have the book, or it has no such picture."""
         ...
 
 

@@ -1,0 +1,16 @@
+meta {
+  name: A picture of a book
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/api/books/84/pictures/1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers.content-type: eq image/jpeg
+}

@@ -10,6 +10,7 @@ dependencies = [
     "kittenml==0.9.9",
     "numpy",
     "safetensors",
+    "selectolax>=1.0",
     # otherwise kittenml installs it itself, while the server is running
     "en-core-web-sm",
 ]
