@@ -38,3 +38,4 @@ Data > Functions > Components.
 ## Don't
 
 - Don't add layers, folders or events that nothing needs yet.
+- Don't write comments that say what the code does, or that refer to the task, the conversation or what comes later ("for now", "until"). If code needs a comment to be understood, make the code clearer. A comment says why, and is rare.
