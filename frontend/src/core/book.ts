@@ -12,6 +12,9 @@ export type Book = BookSummary & {
   subjects: string[];
 };
 
+/** What a chapter is made of, in reading order. */
+export type Block = { type: "paragraph"; text: string } | { type: "picture"; link: string };
+
 export type Shelf = {
   genre: string;
   books: BookSummary[];

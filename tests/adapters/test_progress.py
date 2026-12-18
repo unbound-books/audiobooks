@@ -1,4 +1,4 @@
-from unbound_audiobooks.adapters.downloads.progress import DownloadProgress
+from unbound_audiobooks.adapters.books.progress import DownloadProgress
 from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 

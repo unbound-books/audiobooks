@@ -1,6 +1,7 @@
 import os
 import tempfile
 from pathlib import Path
+from typing import BinaryIO
 
 from unbound_audiobooks.core.domain.book import BookId
 
@@ -15,6 +16,11 @@ class FolderBookFiles:
     def load(self, book_id: BookId) -> bytes | None:
         path = self._path(book_id)
         return path.read_bytes() if path.is_file() else None
+
+    def open(self, book_id: BookId) -> BinaryIO | None:
+        """For reading a part of a book without loading all of it."""
+        path = self._path(book_id)
+        return path.open("rb") if path.is_file() else None
 
     def save(self, book_id: BookId, content: bytes) -> None:
         self._folder.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,7 @@
 import pytest
 
 from tests.in_memory import InMemoryReadingShelves, InMemoryUserLibrary
-from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
+from unbound_audiobooks.adapters.books.folder import FolderBookFiles
 from unbound_audiobooks.adapters.library.sqlite import SqliteUserLibrary
 from unbound_audiobooks.adapters.shelves.sqlite import SqliteReadingShelves
 from unbound_audiobooks.core.domain.book import BookId

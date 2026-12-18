@@ -4,9 +4,16 @@ import { crc32 } from "node:zlib";
 // the first chapter takes several pages
 const nights = Array.from({ length: 60 }, (_, i) => `Night ${i + 1} was dark and stormy. Nobody was about.`);
 
+// a 1x1 picture, which is all a test needs of one
+const PICTURE = { image: "figure.png" };
+const FIGURE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 const CHAPTERS = [
   ["One", nights],
-  ["Two", ["The morning came at last. Everybody was about."]],
+  ["Two", ["The morning came at last. Everybody was about.", PICTURE]],
 ];
 
 function zip(files) {
@@ -14,8 +21,8 @@ function zip(files) {
   const index = [];
   let offset = 0;
 
-  for (const [name, text] of files) {
-    const data = Buffer.from(text);
+  for (const [name, content] of files) {
+    const data = Buffer.from(content);
     const fields = [crc32(data), data.length, data.length];
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
@@ -55,7 +62,7 @@ export const EPUB = zip([
   ],
   [
     "content.opf",
-    `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>${list(
+    `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="figure" href="figure.png" media-type="image/png"/>${list(
       (i) => `<item id="c${i}" href="${i}.xhtml" media-type="application/xhtml+xml"/>`,
     )}</manifest><spine>${list((i) => `<itemref idref="c${i}"/>`)}</spine></package>`,
   ],
@@ -65,8 +72,9 @@ export const EPUB = zip([
       (i) => `<navPoint><navLabel><text>Chapter ${CHAPTERS[i][0]}</text></navLabel><content src="${i}.xhtml"/></navPoint>`,
     )}</navMap></ncx>`,
   ],
+  ["figure.png", FIGURE],
   ...CHAPTERS.map(([name, paragraphs], i) => [
     `${i}.xhtml`,
-    `<html xmlns="http://www.w3.org/1999/xhtml"><body><h2>Chapter ${name}</h2>${paragraphs.map((text) => `<p>${text}</p>`).join("")}</body></html>`,
+    `<html xmlns="http://www.w3.org/1999/xhtml"><body><h2>Chapter ${name}</h2>${paragraphs.map((item) => (item === PICTURE ? `<img src="${item.image}"/>` : `<p>${item}</p>`)).join("")}</body></html>`,
   ]),
 ]);

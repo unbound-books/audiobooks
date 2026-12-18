@@ -4,9 +4,9 @@ from threading import Event
 import pytest
 
 from tests.in_memory import InMemoryBookDownloads
-from unbound_audiobooks.adapters.downloads.book_downloads import UnboundBooksDownloads
-from unbound_audiobooks.adapters.downloads.folder import FolderBookFiles
-from unbound_audiobooks.adapters.downloads.progress import DownloadProgress
+from unbound_audiobooks.adapters.books.book_downloads import UnboundBooksDownloads
+from unbound_audiobooks.adapters.books.folder import FolderBookFiles
+from unbound_audiobooks.adapters.books.progress import DownloadProgress
 from unbound_audiobooks.core.domain.book import BookId
 from unbound_audiobooks.core.domain.download import Download, DownloadState
 from unbound_audiobooks.core.domain.errors import BookUnavailable, DownloadFailed

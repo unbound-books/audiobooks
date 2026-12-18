@@ -1,7 +1,13 @@
 import pytest
 
 from tests.in_memory import InMemoryBookTexts
-from unbound_audiobooks.core.domain.book import BookId, Chapter, ChapterNumber, Chapters
+from unbound_audiobooks.core.domain.book import (
+    BookId,
+    Chapter,
+    ChapterNumber,
+    Chapters,
+    Paragraph,
+)
 from unbound_audiobooks.core.domain.errors import BookUnavailable
 from unbound_audiobooks.core.use_cases.read_chapter import ReadChapter
 
@@ -10,7 +16,11 @@ from unbound_audiobooks.core.use_cases.read_chapter import ReadChapter
 def read_chapter():
     return ReadChapter(
         InMemoryBookTexts(
-            {BookId(84): Chapters([Chapter("One", ["a"]), Chapter("Two", ["b"])])}
+            {
+                BookId(84): Chapters(
+                    [Chapter("One", [Paragraph("a")]), Chapter("Two", [Paragraph("b")])]
+                )
+            }
         )
     )
 

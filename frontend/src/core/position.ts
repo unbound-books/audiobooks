@@ -19,7 +19,7 @@ export function partAt(lengths: number[], position: number): { index: number; wi
   for (const [index, length] of lengths.entries()) {
     // half a character of slack, for positions that don't divide evenly
     if (target + 0.5 < before + length || index === lengths.length - 1) {
-      return { index, within: Math.max(0, target - before) / length };
+      return { index, within: length ? Math.max(0, target - before) / length : 0 };
     }
     before += length;
   }

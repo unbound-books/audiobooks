@@ -64,6 +64,16 @@ class InMemoryBookTexts:
         return self._books[book_id]
 
 
+class InMemoryBookPictures:
+    def __init__(self, pictures):
+        self._pictures = pictures
+
+    def picture(self, book_id, number):
+        if (book_id, number) not in self._pictures:
+            raise BookUnavailable(f"Book {book_id} has no picture {number}")
+        return self._pictures[(book_id, number)]
+
+
 class InMemoryUserLibrary:
     def __init__(self):
         self._books: set[BookId] = set()
