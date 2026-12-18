@@ -58,11 +58,11 @@ export const EPUB = zip([
   ["mimetype", "application/epub+zip"],
   [
     "META-INF/container.xml",
-    '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="content.opf"/></rootfiles></container>',
+    '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
   ],
   [
     "content.opf",
-    `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="figure" href="figure.png" media-type="image/png"/>${list(
+    `<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Moby Dick</dc:title></metadata><manifest><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="figure" href="figure.png" media-type="image/png"/>${list(
       (i) => `<item id="c${i}" href="${i}.xhtml" media-type="application/xhtml+xml"/>`,
     )}</manifest><spine>${list((i) => `<itemref idref="c${i}"/>`)}</spine></package>`,
   ],

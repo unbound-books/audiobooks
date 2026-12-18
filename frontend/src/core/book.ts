@@ -12,8 +12,8 @@ export type Book = BookSummary & {
   subjects: string[];
 };
 
-/** What a chapter is made of, in reading order. */
-export type Block = { type: "paragraph"; text: string } | { type: "picture"; link: string };
+/** An entry of a book's table of contents, indented by how deep in it sits. */
+export type Chapter = { title: string; href: string; depth: number };
 
 export type Shelf = {
   genre: string;

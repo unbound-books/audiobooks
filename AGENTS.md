@@ -31,7 +31,7 @@ The core has a domain, use cases and ports. Everything technical is an adapter.
 
 ## Code
 
-- Use cases and adapters read as what happens. Push threads, locks, loops and error bookkeeping down into small objects.
+- An object that has dependencies is an orchestrator: a use case, an adapter. It is written declaratively, as named steps that say what happens. The imperative detail (threads, locks, loops, error bookkeeping) lives in small objects at the boundary.
 - Wrap a technical library behind a small object of our own, such as `SqliteClient` or `HttpClient`.
 - Name the result of a step (`download_link = ...`) instead of nesting one call inside another.
 - Comments are rare and say why, never what. If code needs a comment to be understood, make the code clearer instead. A comment never refers to the task, the conversation or what comes later, so no "for now" or "until".

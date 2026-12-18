@@ -54,26 +54,6 @@ class InMemoryBookDownloads:
             watch.pending.append(download)
 
 
-class InMemoryBookTexts:
-    def __init__(self, books):
-        self._books = books
-
-    def chapters(self, book_id):
-        if book_id not in self._books:
-            raise BookUnavailable(f"Book {book_id} isn't downloaded")
-        return self._books[book_id]
-
-
-class InMemoryBookPictures:
-    def __init__(self, pictures):
-        self._pictures = pictures
-
-    def picture(self, book_id, number):
-        if (book_id, number) not in self._pictures:
-            raise BookUnavailable(f"Book {book_id} has no picture {number}")
-        return self._pictures[(book_id, number)]
-
-
 class InMemoryUserLibrary:
     def __init__(self):
         self._books: set[BookId] = set()
@@ -140,3 +120,22 @@ class InMemoryNarrator:
             file.setframerate(8000)
             file.writeframes(bytes(2 * 100 * len(text)))
         return Narration(content.getvalue(), "audio/wav")
+
+
+class InMemoryBookArchive:
+    def __init__(self, books):
+        self._books = books
+
+    def sizes(self, book_id):
+        return {path: len(file.content) for path, file in self._files(book_id).items()}
+
+    def file(self, book_id, path):
+        files = self._files(book_id)
+        if path not in files:
+            raise BookUnavailable(f"Book {book_id} has no file {path}")
+        return files[path]
+
+    def _files(self, book_id):
+        if book_id not in self._books:
+            raise BookUnavailable(f"Book {book_id} isn't downloaded")
+        return self._books[book_id]

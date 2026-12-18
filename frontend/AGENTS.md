@@ -30,6 +30,11 @@ Data > Functions > Components.
 - Hooks only connect React to functions in `io`. The work is done in those functions, so that React can be replaced.
 - Responses are translated to our own types before they leave `io`.
 
+## Orchestrators
+
+- A container, page or component that has dependencies (hooks, projections, other components) is an orchestrator. It is written declaratively, as named parts that say what is shown and what happens.
+- The imperative detail (state, refs, effects, DOM, event handling) lives in the leaves: a small component, a hook or a function in `io`.
+
 ## Testing
 
 - `core` and `presentation` are tested as plain functions: input in, output out.

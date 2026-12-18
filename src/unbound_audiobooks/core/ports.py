@@ -1,9 +1,9 @@
 from typing import Protocol
 
-from .domain.book import FIRST_PAGE, Book, BookId, Chapters, PageNumber, SearchResult
+from .domain.book import FIRST_PAGE, Book, BookId, PageNumber, SearchResult
 from .domain.download import Download
 from .domain.narration import Narration
-from .domain.picture import Image, PictureNumber
+from .domain.book_file import BookFile
 from .domain.shelf import ShelfEntry
 
 
@@ -62,19 +62,18 @@ class BookCatalog(Protocol):
         ...
 
 
-class BookTexts(Protocol):
-    """What there is to read in the books we keep."""
+class BookArchive(Protocol):
+    """The files inside the books we keep, as the books have them."""
 
-    def chapters(self, book_id: BookId) -> Chapters:
-        """Raises BookUnavailable if we don't have the book."""
+    def sizes(self, book_id: BookId) -> dict[str, int]:
+        """The size of each file, by its path in the book.
+
+        Raises BookUnavailable if we don't have the book.
+        """
         ...
 
-
-class BookPictures(Protocol):
-    """The pictures in the books we keep."""
-
-    def picture(self, book_id: BookId, number: PictureNumber) -> Image:
-        """Raises BookUnavailable if we don't have the book, or it has no such picture."""
+    def file(self, book_id: BookId, path: str) -> BookFile:
+        """Raises BookUnavailable if we don't have the book, or it has no such file."""
         ...
 
 

@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { findEntry, type Library } from "@/core/library";
 import { advance, initPlayer, pause, seek, togglePlay, type Player } from "@/core/player";
 import { partAt, positionOf } from "@/core/position";
 import { links } from "@/core/route";
 import { getBooks } from "@/io/catalog";
-import { loadChapter, loadContents, type Chapter, type Contents } from "@/io/reading";
+import type { Place } from "@/io/reader";
 import { shortTitle } from "@/presentation/books";
-import { chapterViews, placeLabel, sentencesIn, toReaderBlocks } from "@/presentation/reader";
+import { chapterViews, placeLabel, textScales } from "@/presentation/reader";
 import type { LibraryActions } from "../hooks/useLibrary";
 import { useLoad } from "../hooks/useLoad";
 import { useNarration } from "../hooks/useNarration";
+import { useReader } from "../hooks/useReader";
 import { MissingBook } from "../pages/MissingBook";
 import { Reader } from "../pages/Reader";
 
@@ -22,141 +23,121 @@ type Props = {
 
 export function ReaderContainer(props: Props) {
   const book = useLoad(`book ${props.id}`, () => getBooks([props.id]))?.[0];
-  const contents = useLoad(`contents ${props.id}`, () => loadContents(props.id));
 
-  if (!book || contents === undefined) return null;
-  if (!contents?.length) return <MissingBook backHref={links.book(props.id)} />;
-
-  return (
-    <Reading {...props} title={shortTitle(book.title)} contents={contents} />
-  );
+  if (!book) return null;
+  return <Reading {...props} title={shortTitle(book.title)} />;
 }
 
-type Text = { title: string; contents: Contents };
+/** The sentences of the part of the book that is open. */
+type Section = { number: number; texts: string[] };
 
-/** Where a chapter is opened at. */
-type Start = {
-  within: number;
-  playing: boolean;
-  /** when coming back into it from the next one */
-  atEnd?: boolean;
-  /** we turned to it, so it is our place now */
-  moved?: boolean;
-};
-
-/** Which chapter is open, and what stays the same from one chapter to the next. */
-function Reading({ id, listen, library, actions, contents, ...about }: Props & Text) {
-  const lengths = contents.map((chapter) => chapter.length);
-  const [place, setPlace] = useState<Start & { number: number }>(() => {
-    const { index, within } = partAt(lengths, findEntry(library, id)?.progress ?? 0);
-    return { number: index + 1, within, playing: listen };
-  });
+function Reading({ id, listen, library, actions, title }: Props & { title: string }) {
+  const [section, setSection] = useState<Section>();
+  const [player, setPlayer] = useState<Player>(() => initPlayer({ total: 0, index: 0, playing: listen }));
+  const [place, setPlace] = useState<Place>();
   const [rate, setRate] = useState(1);
   const [size, setSize] = useState(1);
-  const chapter = useLoad(`chapter ${id} ${place.number}`, () => loadChapter(id, place.number));
+  // the reader tells us things one after the other, faster than we are drawn again
+  const latest = useRef({ section, player, place });
+  // the place we left off at is not ours to save, as just looking changes nothing
+  const returned = useRef(false);
 
-  if (!chapter) return null;
+  const texts = section?.texts ?? [];
+  const lengths = texts.map((text) => text.length);
 
-  const open = (number: number, playing: boolean, atEnd = false) =>
-    setPlace({ number, within: 0, playing, atEnd, moved: true });
+  const open = (next: Section, first: number) => {
+    latest.current.section = next;
+    setSection(next);
+    update(initPlayer({ total: next.texts.length, index: first, playing: latest.current.player.playing }));
+    if (returned.current) read(next, first);
+  };
+  const update = (next: Player) => {
+    latest.current.player = next;
+    setPlayer(next);
+  };
+  const read = ({ number, texts: sentences }: Section, index: number) => {
+    const within = positionOf(sentences.map((sentence) => sentence.length), index);
+    actions.readTo(id, positionOf(reader?.sizes ?? [], number, within));
+  };
+  const move = (next: Player) => {
+    const { section: here, player: before } = latest.current;
+    update(next);
+    if (here && next.index !== before.index) read(here, next.index);
+  };
+  const moveTo = (index: number) => move(seek(latest.current.player, { index }));
 
-  return (
-    <ReadingChapter
-      // each chapter has its own player
-      key={chapter.number}
-      {...about}
-      backHref={links.book(id)}
-      chapter={chapter}
-      contents={contents}
-      start={place}
-      rate={rate}
-      size={size}
-      onRate={setRate}
-      onSize={setSize}
-      onOpen={open}
-      onRead={(within) => actions.readTo(id, positionOf(lengths, chapter.number - 1, within))}
-    />
-  );
-}
-
-type ChapterProps = {
-  title: string;
-  backHref: string;
-  chapter: Chapter;
-  contents: Contents;
-  start: Start;
-  rate: number;
-  size: number;
-  onRate: (rate: number) => void;
-  onSize: (size: number) => void;
-  onOpen: (number: number, playing: boolean, atEnd?: boolean) => void;
-  onRead: (within: number) => void;
-};
-
-function ReadingChapter({ chapter, contents, start, onOpen, onRead, ...view }: ChapterProps) {
-  const blocks = toReaderBlocks(chapter.blocks);
-  const sentences = sentencesIn(blocks);
-  const lengths = sentences.map((sentence) => sentence.text.length);
-  const [player, setPlayer] = useState<Player>(() =>
-    initPlayer({
-      total: sentences.length,
-      index: start.atEnd ? sentences.length - 1 : partAt(lengths, start.within).index,
-      playing: start.playing,
-    }),
-  );
+  const { host, reader } = useReader(id, {
+    onLoad: ({ section: number, sentences, sentence }) => {
+      open({ number, texts: sentences }, sentence ?? 0);
+      // there is nothing to listen to in a part without text
+      if (!sentences.length && latest.current.player.playing) reader?.nextSection();
+    },
+    onPlace: (next) => {
+      latest.current.place = next;
+      setPlace(next);
+    },
+    onTurn: moveTo,
+    onPick: moveTo,
+  });
 
   useEffect(() => {
-    if (start.moved) onRead(positionOf(lengths, player.index));
-  }, []);
+    if (!reader) return;
+    const { index, within } = partAt(reader.sizes, findEntry(library, id)?.progress ?? 0);
+    reader
+      .goToSection(index, (sentences) => partAt(sentences.map((sentence) => sentence.length), within).index)
+      .then(() => (returned.current = true));
+  }, [reader]);
 
-  // the place is only saved once we move, so that just looking changes nothing
-  const move = (next: Player) => {
-    setPlayer(next);
-    if (next.index !== player.index) onRead(positionOf(lengths, next.index));
-  };
-
-  const previous = contents.find((c) => c.number === chapter.number - 1);
-  const next = contents.find((c) => c.number === chapter.number + 1);
+  useEffect(() => reader?.mark(texts.length ? player.index : undefined), [reader, section, player.index]);
+  useEffect(() => reader?.setTextSize(textScales[size]), [reader, size]);
 
   useNarration(
     player.index,
-    sentences[player.index]?.text,
-    sentences[player.index + 1]?.text,
+    texts[player.index],
+    texts[player.index + 1],
     player.playing,
-    view.rate,
+    rate,
     () => {
-      // listening carries on into the next chapter
-      if (next && player.index === player.total - 1) onOpen(next.number, true);
-      else move(advance(player));
+      const { player: now, place: here } = latest.current;
+      // listening carries on into the next part of the book
+      if (now.index === now.total - 1 && here && !here.atEnd) reader?.nextSection();
+      else move(advance(now));
     },
-    () => setPlayer(pause),
+    () => update(pause(latest.current.player)),
   );
 
-  const position = positionOf(
-    contents.map((c) => c.length),
-    chapter.number - 1,
-    positionOf(lengths, player.index),
-  );
-  const choose = (number: number) => {
-    // the chapter we're in starts over, as there is nothing new to open
-    if (number === chapter.number) move(seek(player, { index: 0 }));
-    else onOpen(number, player.playing);
-  };
+  if (reader === null) return <MissingBook backHref={links.book(id)} />;
+
+  const position = section && reader ? positionOf(reader.sizes, section.number, positionOf(lengths, player.index)) : 0;
+  const chapters = reader?.chapters ?? [];
 
   return (
     <Reader
-      {...view}
-      heading={chapter.title}
-      chapters={chapterViews(contents, chapter.number, choose)}
-      blocks={blocks}
-      onPreviousChapter={previous && (() => onOpen(previous.number, player.playing, true))}
-      onNextChapter={next && (() => onOpen(next.number, player.playing))}
-      place={placeLabel(position)}
-      current={player.index}
-      total={player.total}
-      playing={player.playing}
-      onSeek={(index) => move(seek(player, { index }))}
-      onToggle={() => setPlayer(togglePlay)}
+      header={{
+        title,
+        heading: chapters.find((chapter) => chapter.href === place?.chapter)?.title ?? "",
+        backHref: links.book(id),
+        chapters: chapterViews(chapters, place?.chapter, (href) => reader?.goToChapter(href)),
+        onSmaller: () => setSize((current) => Math.max(0, current - 1)),
+        onLarger: () => setSize((current) => Math.min(textScales.length - 1, current + 1)),
+      }}
+      book={{
+        host,
+        atStart: place?.atStart ?? true,
+        atEnd: place?.atEnd ?? true,
+        onTurn: (direction) => reader?.turn(direction),
+      }}
+      player={{
+        place: placeLabel(position),
+        pagesLeft: place?.pagesLeft,
+        current: player.index,
+        total: player.total,
+        playing: player.playing,
+        rate,
+        onSeek: moveTo,
+        onToggle: () => update(togglePlay(latest.current.player)),
+        onRate: setRate,
+      }}
     />
   );
 }

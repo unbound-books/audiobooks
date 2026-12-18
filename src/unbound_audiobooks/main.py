@@ -15,8 +15,8 @@ from unbound_audiobooks.adapters.narration.kitten import KittenNarrator
 from unbound_audiobooks.lib.kitten import KittenClient
 from unbound_audiobooks.core.use_cases.narrate_text import NarrateText
 from unbound_audiobooks.adapters.catalog.unbound_books import UnboundBooksCatalog
-from unbound_audiobooks.adapters.api.reading import reading_router
-from unbound_audiobooks.adapters.books.epub_books import EpubBooks
+from unbound_audiobooks.adapters.api.files import files_router
+from unbound_audiobooks.adapters.books.epub_book_archive import EpubBookArchive
 from unbound_audiobooks.adapters.api.shelves import shelves_router
 from unbound_audiobooks.adapters.shelves.sqlite import SqliteReadingShelves
 from unbound_audiobooks.adapters.books.book_downloads import UnboundBooksDownloads
@@ -30,9 +30,8 @@ from unbound_audiobooks.core.use_cases.download_book import DownloadBook
 from unbound_audiobooks.core.use_cases.watch_downloads import WatchDownloads
 from unbound_audiobooks.core.use_cases.check_book import CheckBook
 from unbound_audiobooks.core.use_cases.view_library import ViewLibrary
-from unbound_audiobooks.core.use_cases.view_contents import ViewContents
-from unbound_audiobooks.core.use_cases.read_chapter import ReadChapter
-from unbound_audiobooks.core.use_cases.view_picture import ViewPicture
+from unbound_audiobooks.core.use_cases.list_book_files import ListBookFiles
+from unbound_audiobooks.core.use_cases.view_book_file import ViewBookFile
 from unbound_audiobooks.core.use_cases.finish_book import FinishBook
 from unbound_audiobooks.core.use_cases.start_book import StartBook
 from unbound_audiobooks.core.use_cases.want_book import WantBook
@@ -91,10 +90,8 @@ def create_app(
             RemoveFromShelves(shelves),
         )
     )
-    books = EpubBooks(files)
-    api.include_router(
-        reading_router(ViewContents(books), ReadChapter(books), ViewPicture(books))
-    )
+    archive = EpubBookArchive(files)
+    api.include_router(files_router(ListBookFiles(archive), ViewBookFile(archive)))
     narrator = KittenNarrator(KittenClient())
     api.include_router(narrations_router(NarrateText(narrator)))
     catalog = UnboundBooksCatalog(HttpClient(), unbound_books_url)
