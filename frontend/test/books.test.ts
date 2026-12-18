@@ -33,3 +33,16 @@ test("keeps pictures where they are and numbers only the sentences", () => {
   expect(blocks.map((block) => block.kind)).toEqual(["paragraph", "picture", "paragraph"]);
   expect(sentencesIn(blocks).map((sentence) => sentence.index)).toEqual([0, 1, 2]);
 });
+
+test("keeps a chess move with its number, and ends a sentence after a year", () => {
+  const [moves, year] = toSentences([
+    "On the other hand, if 2... K - B 5 instead, then also 3 R - R 5. If now 3... K - Kt 5, there follows 4 K - Q 3.",
+    "It was printed in 1921. K - K 2 follows. Black wins.",
+  ]).map((paragraph) => paragraph.map((sentence) => sentence.text));
+
+  expect(moves).toEqual([
+    "On the other hand, if 2... K - B 5 instead, then also 3 R - R 5. ",
+    "If now 3... K - Kt 5, there follows 4 K - Q 3.",
+  ]);
+  expect(year).toEqual(["It was printed in 1921. ", "K - K 2 follows. ", "Black wins."]);
+});
