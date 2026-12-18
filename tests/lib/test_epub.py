@@ -32,7 +32,7 @@ def test_keeps_line_breaks_and_leaves_out_what_is_not_text():
     book = make_epub(
         [
             '<div class="poem"><span>One,</span><br/>\n<span>two.</span></div>'
-            '<table><tr><td>Contents</td></tr></table><p class="skip x">Gone</p>'
+            '<script>gone()</script><p class="skip x">Gone</p>'
             "<!-- Page 4 -->"
         ],
         [],
@@ -41,6 +41,31 @@ def test_keeps_line_breaks_and_leaves_out_what_is_not_text():
     sections = read_sections(book, skip_classes=frozenset({"skip"}))
 
     assert sections == [Section("Beginning", [Paragraph("One,\ntwo.")])]
+
+
+def test_reads_a_table_as_a_line_for_each_row():
+    book = make_epub(
+        [
+            "<p>Thus:</p>"
+            "<table><tbody>"
+            "<tr><td> </td><td>2. Q - Kt 3 ch</td><td>K - R 1</td></tr>"
+            "<tr><td>3. B × P mate.</td><td></td></tr>"
+            "</tbody></table>"
+            "<p>After.</p>"
+        ],
+        [],
+    )
+
+    assert read_sections(book) == [
+        Section(
+            "Beginning",
+            [
+                Paragraph("Thus:"),
+                Paragraph("2. Q - Kt 3 ch K - R 1\n3. B × P mate."),
+                Paragraph("After."),
+            ],
+        )
+    ]
 
 
 def test_numbers_the_pictures_by_their_place_among_the_images_of_the_book():

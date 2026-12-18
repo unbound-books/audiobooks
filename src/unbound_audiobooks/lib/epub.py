@@ -15,10 +15,11 @@ HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 # elements that end the line of text before them
 BLOCKS = HEADINGS | set(
     "address article aside blockquote body dd div dl dt figcaption figure footer "
-    "header hr li main nav ol p pre section ul".split()
+    "header hr li main nav ol p pre section table ul".split()
 )
+CELLS = {"td", "th"}
 # nothing in these reads as running text
-SKIPPED = {"table", "script", "style", "svg"}
+SKIPPED = {"script", "style", "svg"}
 NCX = "application/x-dtbncx+xml"
 # an SVG is left out, as it can carry script that runs when it is opened directly
 PICTURE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
@@ -201,6 +202,10 @@ class _Text:
         for child in node.iter(include_text=True):
             self._walk(path, child)
 
+        if tag in CELLS:
+            self._line.append(" ")
+        if tag == "tr":
+            self._line.append("\n")
         if tag in BLOCKS:
             self._end_block(heading=tag in HEADINGS)
 
